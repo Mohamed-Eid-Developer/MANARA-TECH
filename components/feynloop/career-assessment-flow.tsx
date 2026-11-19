@@ -1,0 +1,219 @@
+"use client"
+
+import { useState, type ChangeEvent } from "react"
+import {
+  ArrowLeft, ArrowRight, BarChart3, BrainCircuit, Check, CheckCircle2,
+  ChevronRight, FileText, Lightbulb, LoaderCircle, LockKeyhole, Sparkles,
+} from "lucide-react"
+import { CareerResultsDashboard } from "./career-results-dashboard"
+import type {
+  AssessmentBundle, CareerAssessmentQuestion, CareerAssessmentResults,
+  ExperienceLevel,
+} from "./career-assessment-types"
+import type { Language } from "./types"
+
+const MAX_CV_SIZE = 5 * 1024 * 1024
+
+type FlowStage = "setup" | "generating" | "assessment" | "review" | "evaluating" | "results"
+
+const copy = {
+  en: {
+    eyebrow: "PERSONALIZED CAREER INTELLIGENCE", title: "Analyze your career fit", intro: "Compare your experience with a target role, then validate your skills with a short, tailored assessment.", sample: "PERSONALIZED SKILL ASSESSMENT", aiMode: "AI-generated assessment", prototypeMode: "Prototype sample · rule-based, not live AI", role: "Target career", level: "Target level", selectRole: "Choose a role", intern: "Intern", entry: "Entry-level", junior: "Junior", uploadTitle: "Add your CV", uploadDesc: "Upload a PDF to extract the skills and experience relevant to your selected path.", browse: "Choose a PDF", noFile: "No file selected", runAnalysis: "I Want to See My Analysis", privacy: "PDF text is sent to the AI service for this assessment; this prototype does not save it to a FeynLoop account. Answers and results stay in this page session.", fileTypeError: "Please choose a PDF file.", fileSizeError: "Please choose a PDF smaller than 5 MB.", selectRoleError: "Choose a career path to continue.", genericError: "We could not prepare your assessment right now. Please try again.", levelNote: "Six questions · about 5 minutes · no timer", assessmentEyebrow: "SKILL VALIDATION", loadingTitle: "Building your assessment", loadingBody: "We’re identifying CV skills and preparing questions around your chosen role.", loadingStep1: "Reading career signals", loadingStep2: "Tuning question difficulty", loadingStep3: "Preparing your assessment", question: "Question", of: "of", progress: "Assessment progress", cvSignal: "From your CV", roleFoundation: "Role foundation", type: { "multiple-choice": "Choose the best answer", scenario: "Practical scenario", "problem-solving": "Problem solving", technical: "Technical fundamentals" }, responsePlaceholder: "Explain your approach and the trade-offs you would consider…", previous: "Previous", next: "Continue", review: "Review answers", reviewEyebrow: "FINAL CHECK", reviewTitle: "Review before submitting", reviewIntro: "Take a moment to check your answers. You can edit any response before evaluation.", edit: "Edit answer", unanswered: "No answer yet", submit: "Evaluate my answers", evaluatingTitle: "Evaluating your skill profile", evaluatingBody: "We’re comparing demonstrated understanding with the skills in your CV and your selected role.", resultEyebrow: "YOUR CAREER INTELLIGENCE REPORT", questionTypes: "A mix of applied scenarios, problem solving, and technical fundamentals.", backToSetup: "Back to setup", cancel: "Back", fileHint: "PDF · up to 5 MB", step1: "CV + role", step2: "Assessment", step3: "Your profile", assessmentTitle: "Your personalized assessment", assessmentIntro: "Questions are based on your CV signals, role fundamentals, and selected experience level.", noCvContext: "No CV was attached. This assessment focuses on the selected role’s fundamentals.", tailored: "Tailored to", retry: "Try again", prototypeNote: "Rule-based prototype using CV keyword matches and role question templates; no live AI was used.", uploadPrivacy: "Session only — nothing is saved in this demo profile.", finish: "See my results",
+  },
+  ar: {
+    eyebrow: "تحليل مهني شخصي", title: "حلّلي مدى توافقك المهني", intro: "قارني خبراتك بالمسار المستهدف، ثم تحققي من مهاراتك عبر تقييم قصير ومخصص.", sample: "تقييم مهارات شخصي", aiMode: "تقييم مُنشأ بالذكاء الاصطناعي", prototypeMode: "نموذج تفاعلي · قواعد ثابتة وليس ذكاءً اصطناعياً مباشراً", role: "المسار المستهدف", level: "المستوى المستهدف", selectRole: "اختاري مساراً", intern: "متدربة", entry: "مبتدئة", junior: "مبتدئة متقدمة", uploadTitle: "أضيفي سيرتك الذاتية", uploadDesc: "ارفعي ملف PDF لاستخراج المهارات والخبرات المناسبة للمسار المختار.", browse: "اختاري ملف PDF", noFile: "لم يتم اختيار ملف", runAnalysis: "أريد رؤية تحليلي", privacy: "يُرسل نص PDF إلى خدمة الذكاء الاصطناعي لهذا التقييم؛ لا تحفظه هذه النسخة التجريبية في حساب فين لوب. تبقى الإجابات والنتائج في جلسة الصفحة.", fileTypeError: "يرجى اختيار ملف PDF.", fileSizeError: "اختاري ملف PDF أصغر من ٥ ميغابايت.", selectRoleError: "اختاري مساراً مهنياً للمتابعة.", genericError: "تعذر إعداد التقييم الآن. حاولي مرة أخرى.", levelNote: "٦ أسئلة · نحو ٥ دقائق · بلا مؤقت", assessmentEyebrow: "التحقق من المهارات", loadingTitle: "نُعدّ تقييمك", loadingBody: "نستخرج مؤشرات المهارات من السيرة ونُعدّ أسئلة مرتبطة بالمسار المختار.", loadingStep1: "قراءة مؤشرات الخبرة", loadingStep2: "ملاءمة صعوبة الأسئلة", loadingStep3: "إعداد التقييم", question: "السؤال", of: "من", progress: "تقدم التقييم", cvSignal: "من سيرتك", roleFoundation: "أساسيات المسار", type: { "multiple-choice": "اختاري أفضل إجابة", scenario: "سيناريو عملي", "problem-solving": "حل المشكلات", technical: "أساسيات تقنية" }, responsePlaceholder: "اشرحي طريقتك والمفاضلات التي ستأخذينها في الحسبان…", previous: "السابق", next: "متابعة", review: "مراجعة الإجابات", reviewEyebrow: "مراجعة أخيرة", reviewTitle: "راجعي إجاباتك قبل الإرسال", reviewIntro: "تحققي من إجاباتك، ويمكنك تعديل أي إجابة قبل التقييم.", edit: "تعديل الإجابة", unanswered: "لا توجد إجابة بعد", submit: "قيّمي إجاباتي", evaluatingTitle: "نقيّم ملف مهاراتك", evaluatingBody: "نقارن الفهم الذي أظهرته بمهارات سيرتك والمسار المختار.", resultEyebrow: "تقريرك المهني", questionTypes: "مزيج من السيناريوهات التطبيقية وحل المشكلات والأساسيات التقنية.", backToSetup: "العودة للإعداد", cancel: "رجوع", fileHint: "PDF · حتى ٥ ميغابايت", step1: "السيرة والمسار", step2: "التقييم", step3: "ملفك المهني", assessmentTitle: "تقييمك الشخصي", assessmentIntro: "الأسئلة مبنية على مؤشرات سيرتك وأساسيات المسار ومستوى الخبرة المختار.", noCvContext: "لم تُرفق سيرة ذاتية؛ يركز التقييم على أساسيات المسار المختار.", tailored: "مخصص لـ", retry: "حاولي مرة أخرى", prototypeNote: "نموذج قائم على مطابقة كلمات السيرة وأسئلة المسار؛ لم يُستخدم ذكاء اصطناعي مباشر.", uploadPrivacy: "للجلسة فقط — لن تُحفظ بيانات الملف التجريبي.", finish: "شاهدي نتائجي",
+  },
+} as const
+
+type AssessmentCopy = (typeof copy)[keyof typeof copy]
+
+const roles = ["Data Engineer", "Data Analyst", "Backend Developer", "AI / ML Engineer", "Cybersecurity Analyst"] as const
+
+export function CareerAssessmentFlow({ lang }: { lang: Language }) {
+  const t = copy[lang]
+  const [stage, setStage] = useState<FlowStage>("setup")
+  const [role, setRole] = useState("")
+  const [level, setLevel] = useState<ExperienceLevel>("entry")
+  const [cvFile, setCvFile] = useState<File | null>(null)
+  const [fileError, setFileError] = useState("")
+  const [error, setError] = useState("")
+  const [assessment, setAssessment] = useState<AssessmentBundle | null>(null)
+  const [responses, setResponses] = useState<Record<string, string>>({})
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [results, setResults] = useState<CareerAssessmentResults | null>(null)
+
+  const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null
+    setFileError("")
+    setError("")
+    if (!file) {
+      setCvFile(null)
+      return
+    }
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setFileError(t.fileTypeError)
+      setCvFile(null)
+      return
+    }
+    if (file.size > MAX_CV_SIZE) {
+      setFileError(t.fileSizeError)
+      setCvFile(null)
+      return
+    }
+    setCvFile(file)
+  }
+
+  const startAssessment = async () => {
+    if (!role) {
+      setError(t.selectRoleError)
+      return
+    }
+    setError("")
+    setStage("generating")
+    const formData = new FormData()
+    formData.append("role", role)
+    formData.append("level", level)
+    if (cvFile) formData.append("cv", cvFile)
+
+    try {
+      const response = await fetch("/api/career-assessment", { method: "POST", body: formData })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || t.genericError)
+      setAssessment(data as AssessmentBundle)
+      setResponses({})
+      setQuestionIndex(0)
+      setStage("assessment")
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : t.genericError)
+      setStage("setup")
+    }
+  }
+
+  const updateResponse = (questionId: string, value: string) => {
+    setResponses((current) => ({ ...current, [questionId]: value }))
+  }
+
+  const evaluateAnswers = async () => {
+    if (!assessment) return
+    setError("")
+    setStage("evaluating")
+    const payload = {
+      role,
+      level,
+      mode: assessment.mode,
+      extractedSkills: assessment.extractedSkills,
+      roleEssentials: assessment.roleEssentials,
+      questions: assessment.questions,
+      answers: assessment.questions.map((question) => ({ questionId: question.id, value: responses[question.id]?.trim() ?? "" })),
+    }
+
+    try {
+      const response = await fetch("/api/career-assessment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || t.genericError)
+      setResults(data as CareerAssessmentResults)
+      setStage("results")
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : t.genericError)
+      setStage("review")
+    }
+  }
+
+  const reset = () => {
+    setStage("setup")
+    setAssessment(null)
+    setResponses({})
+    setQuestionIndex(0)
+    setResults(null)
+    setError("")
+  }
+
+  if (stage === "results" && results) return <CareerResultsDashboard results={results} lang={lang} onRestart={reset} />
+
+  if (stage === "setup") {
+    return (
+      <div className="view-stack career-analysis-flow">
+        <div className="page-intro"><div><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}</h1><p className="muted">{t.intro}</p></div><span className="intro-icon"><BarChart3 aria-hidden="true" /></span></div>
+        <section className="panel analyze-form-panel career-setup-panel">
+          <span className="demo-tag inline-tag"><Sparkles aria-hidden="true" />{t.sample}</span>
+          <div className="form-grid">
+            <label className="form-field"><span>{t.role}</span><select value={role} onChange={(event) => { setRole(event.target.value); setError("") }}><option value="">{t.selectRole}</option>{roles.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="form-field"><span>{t.level}</span><select value={level} onChange={(event) => setLevel(event.target.value as ExperienceLevel)}><option value="intern">{t.intern}</option><option value="entry">{t.entry}</option><option value="junior">{t.junior}</option></select></label>
+          </div>
+          <label className="upload-zone career-upload-zone"><FileText aria-hidden="true" /><strong>{t.uploadTitle}</strong><span>{t.uploadDesc}</span><span className="button button-outline upload-button">{t.browse}</span><span className="file-name">{cvFile?.name ?? t.noFile}</span><span className="career-file-hint">{t.fileHint}</span><input aria-label={t.uploadTitle} type="file" accept="application/pdf,.pdf" onChange={handleFile} /></label>
+          {fileError && <p className="form-error" role="alert">{fileError}</p>}
+          {error && <p className="career-inline-error" role="alert">{error}</p>}
+          <div className="career-setup-footer"><p className="career-privacy-note"><LockKeyhole aria-hidden="true" />{t.privacy}</p><button className="button button-primary" type="button" disabled={!role} onClick={startAssessment}>{t.runAnalysis}<ChevronRight aria-hidden="true" /></button></div>
+          <div className="career-assessment-meta"><span><CheckCircle2 aria-hidden="true" />{t.levelNote}</span><span><BrainCircuit aria-hidden="true" />{t.questionTypes}</span></div>
+        </section>
+      </div>
+    )
+  }
+
+  if (stage === "generating" || stage === "evaluating") {
+    const isGenerating = stage === "generating"
+    return (
+      <section className="career-loading-panel" aria-live="polite" aria-busy="true">
+        <div className="career-loading-orb"><LoaderCircle aria-hidden="true" /></div>
+        <p className="eyebrow">{t.assessmentEyebrow}</p>
+        <h1>{isGenerating ? t.loadingTitle : t.evaluatingTitle}</h1>
+        <p>{isGenerating ? t.loadingBody : t.evaluatingBody}</p>
+        <div className="career-loading-steps"><span><Check aria-hidden="true" />{t.loadingStep1}</span><span><Sparkles aria-hidden="true" />{isGenerating ? t.loadingStep2 : t.loadingStep3}</span><span><LoaderCircle aria-hidden="true" />{isGenerating ? t.loadingStep3 : t.loadingStep2}</span></div>
+      </section>
+    )
+  }
+
+  if (!assessment) return null
+
+  if (stage === "assessment") {
+    const question = assessment.questions[questionIndex]
+    const answer = responses[question.id] ?? ""
+    const isLast = questionIndex === assessment.questions.length - 1
+    const progressValue = Math.round(((questionIndex + 1) / assessment.questions.length) * 100)
+    return (
+      <div className="view-stack career-assessment-view">
+        <div className="page-intro"><div><p className="eyebrow">{t.assessmentEyebrow}</p><h1>{t.assessmentTitle}</h1><p className="muted">{t.assessmentIntro}</p></div><span className="intro-icon"><BrainCircuit aria-hidden="true" /></span></div>
+        <div className="career-assessment-context"><span><Sparkles aria-hidden="true" />{t.tailored} {role} · {level === "intern" ? t.intern : level === "junior" ? t.junior : t.entry}</span><span className={`career-mode-badge mode-${assessment.mode}`}>{assessment.mode === "prototype" ? t.prototypeMode : t.aiMode}</span><span>{assessment.extractedSkills.length ? `${assessment.extractedSkills.length} ${lang === "ar" ? "مؤشرات من السيرة" : "CV skill signals"}` : t.noCvContext}</span></div>
+        {assessment.mode === "prototype" && <p className="career-prototype-note">{t.prototypeNote}</p>}
+        <section className="panel career-question-panel">
+          <div className="career-progress-header"><span>{t.question} {questionIndex + 1} {t.of} {assessment.questions.length}</span><span>{progressValue}%</span></div>
+          <div className="career-progress-track" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressValue}><span style={{ width: `${progressValue}%` }} /></div>
+          <div className="career-question-meta"><span className="career-question-type">{t.type[question.type]}</span><span className="career-question-skill">{question.skill}</span></div>
+          <h2 className="career-question-prompt">{question.prompt}</h2>
+          {question.cvConnection && <p className="career-question-connection"><Lightbulb aria-hidden="true" />{question.cvConnection}</p>}
+          {question.type === "multiple-choice" ? (
+            <fieldset className="career-answer-options"><legend className="sr-only">{question.prompt}</legend>{question.options.map((option, index) => <label className={`career-answer-option ${answer === option ? "is-selected" : ""}`} key={`${question.id}-${index}`}><input type="radio" name={question.id} value={option} checked={answer === option} onChange={() => updateResponse(question.id, option)} /><span className="career-answer-marker">{String.fromCharCode(65 + index)}</span><span>{option}</span></label>)}</fieldset>
+          ) : (
+            <label className="career-response-field"><span className="sr-only">{question.prompt}</span><textarea maxLength={1000} rows={5} value={answer} onChange={(event) => updateResponse(question.id, event.target.value)} placeholder={t.responsePlaceholder} /></label>
+          )}
+          <div className="career-question-actions"><button type="button" className="button button-outline" onClick={() => questionIndex === 0 ? setStage("setup") : setQuestionIndex((index) => index - 1)}><ArrowLeft aria-hidden="true" />{questionIndex === 0 ? t.cancel : t.previous}</button><button type="button" className="button button-primary" disabled={!answer.trim()} onClick={() => isLast ? setStage("review") : setQuestionIndex((index) => index + 1)}>{isLast ? t.review : t.next}<ArrowRight aria-hidden="true" /></button></div>
+        </section>
+      </div>
+    )
+  }
+
+  return (
+    <div className="view-stack career-review-view">
+      <div className="page-intro"><div><p className="eyebrow">{t.reviewEyebrow}</p><h1>{t.reviewTitle}</h1><p className="muted">{t.reviewIntro}</p></div><span className="intro-icon"><CheckCircle2 aria-hidden="true" /></span></div>
+      <section className="career-review-list" aria-label={t.reviewTitle}>
+        {assessment.questions.map((question, index) => <ReviewAnswer key={question.id} question={question} answer={responses[question.id]} index={index} copy={t} onEdit={() => { setQuestionIndex(index); setStage("assessment"); setError("") }} />)}
+      </section>
+      {error && <p className="career-inline-error" role="alert">{error}</p>}
+      <div className="career-review-footer"><p className="career-privacy-note"><LockKeyhole aria-hidden="true" />{t.uploadPrivacy}</p><button type="button" className="button button-primary" disabled={assessment.questions.some((question) => !responses[question.id]?.trim())} onClick={evaluateAnswers}>{t.submit}<ArrowRight aria-hidden="true" /></button></div>
+    </div>
+  )
+}
+
+function ReviewAnswer({ question, answer, index, copy: t, onEdit }: { question: CareerAssessmentQuestion; answer: string; index: number; copy: AssessmentCopy; onEdit: () => void }) {
+  return (
+    <article className="career-review-item">
+      <div className="career-review-question"><span>{String(index + 1).padStart(2, "0")}</span><div><small>{t.type[question.type]} · {question.skill}</small><h2>{question.prompt}</h2></div></div>
+      <p className={`career-review-response ${answer ? "" : "is-empty"}`}>{answer || t.unanswered}</p>
+      <button type="button" className="career-review-edit" onClick={onEdit}>{t.edit}<ArrowRight aria-hidden="true" /></button>
+    </article>
+  )
+}

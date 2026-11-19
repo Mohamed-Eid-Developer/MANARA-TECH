@@ -1,27 +1,28 @@
 "use client"
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import {
   ArrowLeft, ArrowRight, Award, BarChart3, BookOpen, BrainCircuit, Check,
   ChevronRight, CircleUserRound, Code2, Flame, Globe2, LayoutDashboard,
-  Lightbulb, LogOut, Menu, Sparkles, Target, Trophy, UploadCloud, X,
+  Lightbulb, LogOut, Menu, Sparkles, Trophy, X,
 } from "lucide-react"
 import { DashboardView } from "./dashboard-view"
 import { DiscoverView } from "./discover-view"
 import type { Language, Section } from "./types"
 import { PublicHome } from "./public-home"
+import { CareerAssessmentFlow } from "./career-assessment-flow"
 
 type NavItem = { id: Section; label: string; icon: typeof LayoutDashboard }
 
 const navCopy = {
   en: {
     dashboard: "Dashboard", discover: "Discover my path", analyze: "Analyze my CV", roadmap: "Learning roadmap", leaderboard: "Leaderboard", profile: "My profile",
-    workspace: "YOUR WORKSPACE", learning: "LEARNING JOURNEY", community: "COMMUNITY", profileGroup: "ACCOUNT", demo: "DEMO SPACE", demoText: "Sample data only. Your progress stays in this session.", back: "Back", profileName: "Sara Ahmed", member: "Career explorer", hello: "Hi, Sara", switchLanguage: "العربية", languageLabel: "Switch language to Arabic", signOut: "Demo profile",
+    workspace: "YOUR WORKSPACE", learning: "LEARNING JOURNEY", community: "COMMUNITY", profileGroup: "ACCOUNT", demo: "DEMO SPACE", demoText: "Learning progress is sample data. Career assessments are generated for this session.", back: "Back", profileName: "Sara Ahmed", member: "Career explorer", hello: "Hi, Sara", switchLanguage: "العربية", languageLabel: "Switch language to Arabic", signOut: "Demo profile",
     challengeEyebrow: "DAILY PRACTICE · 5 MIN", challengeTitle: "Sort a stream of events", challengePrompt: "A pipeline needs the newest events first. Which SQL query sorts the events by created_at, newest to oldest?", hint: "Hint: SQL uses ORDER BY, and DESC sorts from newest to oldest.", hintButton: "Show a hint", checkAnswer: "Check answer", close: "Close challenge", correct: "Exactly right. ORDER BY created_at DESC puts the newest events first.", incorrect: "Not quite. Look for the SQL sorting clause and a descending order.", reward: "Challenge completed · +40 XP", challengeAgain: "Already completed · nice work!", analyzeTitle: "Analyze your career fit", analyzeIntro: "Compare your current skills with a sample market profile for the role you want.", sample: "SAMPLE ANALYSIS", role: "Target career", level: "Target level", selectRole: "Choose a role", intern: "Intern", entry: "Entry-level", junior: "Junior", uploadTitle: "Add your CV", uploadDesc: "Upload a PDF to practice the flow. This demo does not read or store your file.", browse: "Choose a PDF", noFile: "No file selected", runAnalysis: "View sample analysis", analysisTitle: "Your sample skill-gap overview", readiness: "Career readiness", strong: "Strong skills", missing: "Skills to build", validate: "Skills to validate", suggestions: "CV improvement ideas", resultNote: "These illustrative results use sample data only — no CV extraction or live market analysis was performed.", skillsStrong: "SQL · Python · Data visualization", skillsMissing: "Airflow · Cloud storage · Data modeling", skillsValidate: "Git · Stakeholder communication", cvTip: "Add measurable outcomes to project descriptions.", cvTip2: "Include the dataset size and tools used in your analysis.", roadmapTitle: "Your learning roadmap", roadmapIntro: "A practical path toward your next career milestone.", selectedCareer: "SELECTED CAREER", noCareer: "Data Engineer", finish: "Mark complete", completed: "Completed", challenge: "Try a checkpoint challenge", resources: "Resources included", resourceList: "Short video · guided exercise · project brief", roadmapModules: ["Python foundations", "SQL for analytics", "Data modeling basics", "Build a batch pipeline"], weekly: "Weekly", allTime: "All time", rank: "Your position", nextRank: "Earn 120 XP to reach the next spot", activity: "Completed challenges", consistency: "Learning consistency", leaderboardTitle: "A community that learns together", leaderboardIntro: "Rankings celebrate steady learning and meaningful practice — not time spent.", position: "Rank", learner: "Learner", points: "XP", streak: "Streak", yours: "You", profileTitle: "Your profile", profileIntro: "Keep your goals and learning preferences up to date.", fullName: "Name", goal: "Career goal", interests: "Skills and interests", save: "Save changes", saved: "Profile updated for this demo session.", chooseGoal: "Choose a career goal", menu: "Open navigation", closeMenu: "Close navigation", logout: "Sign out",
   },
   ar: {
     dashboard: "لوحة التحكم", discover: "اكتشفي مساري", analyze: "حلّلي سيرتي", roadmap: "خارطة التعلّم", leaderboard: "لوحة المتصدرين", profile: "ملفي الشخصي",
-    workspace: "مساحتك", learning: "رحلة التعلّم", community: "المجتمع", profileGroup: "الحساب", demo: "مساحة تجريبية", demoText: "بيانات توضيحية فقط. يبقى تقدمك في هذه الجلسة.", back: "رجوع", profileName: "سارة أحمد", member: "مستكشفة مهنية", hello: "مرحباً، سارة", switchLanguage: "English", languageLabel: "التبديل إلى الإنجليزية", signOut: "ملف تجريبي",
+    workspace: "مساحتك", learning: "رحلة التعلّم", community: "المجتمع", profileGroup: "الحساب", demo: "مساحة تجريبية", demoText: "التقدم التعليمي بيانات توضيحية؛ تُنشأ التقييمات المهنية لهذه الجلسة.", back: "رجوع", profileName: "سارة أحمد", member: "مستكشفة مهنية", hello: "مرحباً، سارة", switchLanguage: "English", languageLabel: "التبديل إلى الإنجليزية", signOut: "ملف تجريبي",
     challengeEyebrow: "تدريب اليوم · ٥ دقائق", challengeTitle: "رتّبي تدفق الأحداث", challengePrompt: "يحتاج خط البيانات إلى عرض أحدث الأحداث أولاً. أي استعلام SQL يرتب الأحداث حسب created_at من الأحدث إلى الأقدم؟", hint: "تلميح: نستخدم ORDER BY في SQL، وDESC ترتب من الأحدث إلى الأقدم.", hintButton: "عرض تلميح", checkAnswer: "تحققي من الإجابة", close: "إغلاق التحدي", correct: "إجابة صحيحة. يرتب ORDER BY created_at DESC الأحداث من الأحدث إلى الأقدم.", incorrect: "ليست الإجابة الصحيحة. ابحثي عن عبارة الترتيب في SQL والترتيب التنازلي.", reward: "أكملتِ التحدي · +٤٠ نقطة", challengeAgain: "أكملتِ هذا التحدي من قبل، أحسنتِ!", analyzeTitle: "حلّلي مدى توافقك المهني", analyzeIntro: "قارني مهاراتك الحالية بملف سوق توضيحي للمسار الذي تختارينه.", sample: "تحليل توضيحي", role: "المسار المستهدف", level: "المستوى المستهدف", selectRole: "اختاري مساراً", intern: "متدربة", entry: "مبتدئة", junior: "مبتدئة متقدمة", uploadTitle: "أضيفي سيرتك الذاتية", uploadDesc: "ارفعي ملف PDF لتجربة الواجهة. هذا العرض لا يقرأ الملف ولا يخزنه.", browse: "اختاري ملف PDF", noFile: "لم يتم اختيار ملف", runAnalysis: "عرض التحليل التوضيحي", analysisTitle: "نظرة توضيحية على فجوات المهارات", readiness: "الاستعداد المهني", strong: "مهارات قوية", missing: "مهارات للتطوير", validate: "مهارات تحتاج إلى إثبات", suggestions: "اقتراحات لتحسين السيرة", resultNote: "هذه النتائج التوضيحية تعتمد على بيانات عينة فقط — لم يتم استخراج محتوى السيرة أو تحليل سوق مباشر.", skillsStrong: "SQL · Python · تصور البيانات", skillsMissing: "Airflow · تخزين سحابي · نمذجة البيانات", skillsValidate: "Git · التواصل مع أصحاب المصلحة", cvTip: "أضيفي نتائج قابلة للقياس إلى وصف المشاريع.", cvTip2: "اذكري حجم مجموعة البيانات والأدوات المستخدمة في تحليلك.", roadmapTitle: "خارطة التعلّم", roadmapIntro: "خطوات عملية نحو محطتك المهنية التالية.", selectedCareer: "المسار المختار", noCareer: "مهندسة بيانات", finish: "تحديد كمكتمل", completed: "مكتمل", challenge: "جرّبي تحدي المرحلة", resources: "الموارد المتاحة", resourceList: "فيديو قصير · تمرين موجه · وصف مشروع", roadmapModules: ["أساسيات Python", "SQL للتحليل", "مبادئ نمذجة البيانات", "بناء خط بيانات دفعي"], weekly: "هذا الأسبوع", allTime: "طوال الوقت", rank: "ترتيبك", nextRank: "اجمعي ١٢٠ نقطة للوصول إلى المركز التالي", activity: "التحديات المكتملة", consistency: "استمرارية التعلّم", leaderboardTitle: "مجتمع يتعلّم معاً", leaderboardIntro: "تحتفي لوحة الترتيب بالتعلّم المستمر والتطبيق المفيد، لا بالوقت الذي تقضينه.", position: "المركز", learner: "المتعلّمة", points: "النقاط", streak: "السلسلة", yours: "أنتِ", profileTitle: "ملفك الشخصي", profileIntro: "حدّثي أهدافك وتفضيلات التعلّم.", fullName: "الاسم", goal: "الهدف المهني", interests: "المهارات والاهتمامات", save: "حفظ التغييرات", saved: "تم تحديث الملف في هذه الجلسة التجريبية.", chooseGoal: "اختاري هدفاً مهنياً", menu: "فتح القائمة", closeMenu: "إغلاق القائمة", logout: "تسجيل الخروج",
   },
 }
@@ -56,11 +57,6 @@ export default function AppShell() {
   const [answerChecked, setAnswerChecked] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [weeklyBoard, setWeeklyBoard] = useState(true)
-  const [selectedRole, setSelectedRole] = useState("")
-  const [selectedLevel, setSelectedLevel] = useState("entry")
-  const [cvFile, setCvFile] = useState<File | null>(null)
-  const [fileError, setFileError] = useState("")
-  const [analysisReady, setAnalysisReady] = useState(false)
   const [modulesDone, setModulesDone] = useState([true, false, false, false])
   const [profileName, setProfileName] = useState("Sara Ahmed")
   const [profileGoal, setProfileGoal] = useState("Data Engineer")
@@ -94,6 +90,7 @@ export default function AppShell() {
     setSectionHistory([])
     setActive(journey)
     setAppEntered(true)
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" })))
   }
 
   const goBack = () => {
@@ -127,18 +124,6 @@ export default function AppShell() {
     }
   }
 
-  const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null
-    setFileError("")
-    setAnalysisReady(false)
-    if (file && file.type !== "application/pdf") {
-      setFileError(ar ? "يرجى اختيار ملف PDF." : "Please choose a PDF file.")
-      setCvFile(null)
-      return
-    }
-    setCvFile(file)
-  }
-
   const saveProfile = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setProfileSaved(true)
@@ -156,17 +141,7 @@ export default function AppShell() {
 
   const renderActiveSection = () => {
     if (active === "dashboard") return <DashboardView lang={lang} xp={xp} streak={streak} onNavigate={navigate} onChallenge={openChallenge} />
-    if (active === "analyze") return (
-      <div className="view-stack">
-        <div className="page-intro"><div><p className="eyebrow">{ar ? "قارني مهاراتك بمتطلبات المسار" : "YOUR EXPERIENCE, YOUR NEXT STEP"}</p><h1>{t.analyzeTitle}</h1><p className="muted">{t.analyzeIntro}</p></div><span className="intro-icon"><BarChart3 size={24} /></span></div>
-        <section className="panel analyze-form-panel"><span className="demo-tag inline-tag"><Sparkles size={12} />{t.sample}</span><div className="form-grid"><label className="form-field"><span>{t.role}</span><select value={selectedRole} onChange={(event) => { setSelectedRole(event.target.value); setAnalysisReady(false) }}><option value="">{t.selectRole}</option><option>Data Engineer</option><option>Data Analyst</option><option>Backend Developer</option><option>AI / ML Engineer</option><option>Cybersecurity Analyst</option></select></label><label className="form-field"><span>{t.level}</span><select value={selectedLevel} onChange={(event) => setSelectedLevel(event.target.value)}><option value="intern">{t.intern}</option><option value="entry">{t.entry}</option><option value="junior">{t.junior}</option></select></label></div>
-          <label className="upload-zone"><UploadCloud size={24} /><strong>{t.uploadTitle}</strong><span>{t.uploadDesc}</span><span className="button button-outline upload-button">{t.browse}</span><span className="file-name">{cvFile?.name ?? t.noFile}</span><input aria-label={t.uploadTitle} type="file" accept="application/pdf,.pdf" onChange={handleFile} /></label>
-          {fileError && <p className="form-error" role="alert">{fileError}</p>}
-          <button className="button button-primary" disabled={!selectedRole} onClick={() => setAnalysisReady(true)}>{t.runAnalysis}<ChevronRight size={16} /></button>
-        </section>
-        {analysisReady && <section className="panel results-panel"><div className="panel-heading"><div><p className="eyebrow">{t.sample}</p><h2>{t.analysisTitle}</h2></div><span className="readiness-score">72%</span></div><p className="muted result-note">{t.resultNote}</p><div className="readiness-track"><span style={{ width: "72%" }} /></div><div className="analysis-columns"><article className="skill-group"><h3><span className="skill-status status-strong"><Check size={14} /></span>{t.strong}</h3><p>{t.skillsStrong}</p></article><article className="skill-group"><h3><span className="skill-status status-missing"><Target size={14} /></span>{t.missing}</h3><p>{t.skillsMissing}</p></article><article className="skill-group"><h3><span className="skill-status status-validate"><Lightbulb size={14} /></span>{t.validate}</h3><p>{t.skillsValidate}</p></article></div><div className="tips-box"><strong>{t.suggestions}</strong><ul><li>{t.cvTip}</li><li>{t.cvTip2}</li></ul></div><button className="button button-secondary" onClick={() => navigate("roadmap")}>{ar ? "افتحي خطة التطوير" : "Open improvement plan"}<ChevronRight size={16} /></button></section>}
-      </div>
-    )
+    if (active === "analyze") return <CareerAssessmentFlow lang={lang} />
 
     if (active === "roadmap") {
       const progress = Math.round((modulesDone.filter(Boolean).length / modulesDone.length) * 100)

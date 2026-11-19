@@ -3,9 +3,9 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "FeynLoop — Your career learning journey",
-  description: "Explore a career path or build toward a target role with focused learning roadmaps, hands-on challenges, and clear progress tracking.",
-  openGraph: { title: "FeynLoop — Your career learning journey", description: "Explore a career path, build relevant skills, and track your progress with focused roadmaps and hands-on learning.", type: "website" },
+  title: "FeynLoop — Career skill assessment and learning roadmap",
+  description: "Assess your career skills with CV-informed questions, discover strengths and skill gaps, and follow a personalized development roadmap.",
+  openGraph: { title: "FeynLoop — Career skill assessment and learning roadmap", description: "Validate your skills, understand role-aligned gaps, and build a focused learning roadmap with FeynLoop.", type: "website" },
   applicationName: "FeynLoop",
   icons: { icon: "/icon.svg" },
 }
