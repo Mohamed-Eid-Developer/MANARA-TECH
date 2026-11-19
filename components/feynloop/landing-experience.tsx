@@ -2,9 +2,10 @@
 
 import { useState } from "react"
 import {
-  ArrowRight, Bell, Braces, BriefcaseBusiness, Check, Activity, ChevronDown,
-  CircleCheck, Code2, Crown, Flame, Gauge, GraduationCap, LayoutDashboard,
-  Medal, Search, Sparkles, Target, TrendingUp, Trophy, Zap,
+  ArrowRight, BadgeCheck, Bell, BookOpen, Braces, BriefcaseBusiness, Check,
+  Activity, ChevronDown, CircleCheck, Code2, Crown, Flame, Gauge,
+  GitBranch, GraduationCap, LayoutDashboard, Lightbulb, Medal, Search,
+  Sparkles, Target, TrendingUp, Trophy, Zap,
 } from "lucide-react"
 import type { Language } from "./types"
 
@@ -113,44 +114,28 @@ const experienceCopy = {
   },
 }
 
-const faqCopy = {
-  en: {
-    kicker: "A FEW THINGS YOU MAY BE WONDERING",
-    title: "Frequently Asked Questions",
-    lead: "Clear answers about finding a path and building skills with FeynLoop.",
-    items: [
-      { question: "What is FeynLoop?", answer: "FeynLoop is a career-learning platform that helps you explore possible career directions or build skills for a role you have in mind." },
-      { question: "How do the learning paths work?", answer: "Discover My Path starts with your interests and helps you explore roles and a learning roadmap. Analyze My Career compares your CV and skills with a target role so you can focus on skill gaps." },
-      { question: "Who can use FeynLoop?", answer: "Anyone exploring a career direction or preparing for a role can use FeynLoop. You can start without a specific goal or come with one already in mind." },
-      { question: "How does progress tracking work?", answer: "Your roadmap and dashboard show milestones, completed activities, skill development, and next steps so you can see what you have done and what to focus on." },
-      { question: "Can I switch between learning paths?", answer: "Yes. Choose the path that fits your current goal; you can explore another direction or target a different role whenever your plans change." },
-      { question: "Is FeynLoop suitable for beginners?", answer: "Yes. Start with guided career exploration or a role goal, then work through focused learning steps and hands-on challenges at your own pace." },
-      { question: "How does FeynLoop personalize learning?", answer: "Your assessment, or your CV and target role, help shape the roles and skills in your roadmap so you can focus on the gaps that matter for your goal." },
-    ],
-  },
-  ar: {
-    kicker: "إجابات عن أسئلتك",
-    title: "الأسئلة الشائعة",
-    lead: "إجابات واضحة حول اختيار المسار وبناء المهارات مع فين لوب.",
-    items: [
-      { question: "ما هي فين لوب؟", answer: "فين لوب منصة للتعلم والتطور المهني تساعدك على استكشاف اتجاهات مهنية أو بناء مهارات لدور تطمحين إليه." },
-      { question: "كيف تعمل مسارات التعلم؟", answer: "يبدأ مسار اكتشفي مساري باهتماماتك ويساعدك على استكشاف المهن وخارطة التعلم. أما حلّلي مساري المهني فيقارن سيرتك ومهاراتك بدور مستهدف لتحديد الفجوات." },
-      { question: "من يمكنه استخدام فين لوب؟", answer: "يمكن لأي شخص يستكشف اتجاهاً مهنياً أو يستعد لدور وظيفي استخدام فين لوب. يمكنك البدء دون هدف محدد أو مع مهنة تطمحين إليها." },
-      { question: "كيف أتابع تقدمي؟", answer: "تعرض خارطة التعلم ولوحة المعلومات المحطات والأنشطة المكتملة وتطور المهارات والخطوات التالية لتعرفي ما أنجزته وما يمكنك التركيز عليه." },
-      { question: "هل يمكنني التبديل بين مسارات التعلم؟", answer: "نعم. اختاري المسار الأنسب لهدفك الحالي، ويمكنك استكشاف اتجاه آخر أو دور مختلف عندما تتغير خططك." },
-      { question: "هل تناسب فين لوب المبتدئات؟", answer: "نعم. ابدئي باستكشاف مهني موجه أو بهدف وظيفي، ثم تابعي خطوات تعلم مركزة وتحديات عملية بالسرعة التي تناسبك." },
-      { question: "كيف تخصص فين لوب تجربة التعلم؟", answer: "تساعد إجابات التقييم، أو سيرتك والدور المستهدف، على تشكيل الأدوار والمهارات في خارطة التعلم كي تركزي على الفجوات المناسبة لهدفك." },
-    ],
-  },
-}
-
 export function LandingExperience({ lang }: { lang: Language }) {
   const t = experienceCopy[lang]
-  const faq = faqCopy[lang]
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   return (
     <>
+      <section className="public-section journey-preview-section" id="journey-preview" aria-labelledby="journey-preview-title">
+        <div className="section-heading">
+          <span className="section-kicker">{t.previewKicker}</span>
+          <h2 id="journey-preview-title">{t.previewTitle}</h2>
+          <p>{t.previewLead}</p>
+        </div>
+        <div className="journey-preview-layout">
+          <div className="journey-preview-copy">
+            <div className="preview-benefits">
+              {t.previewPoints.map((point) => <div className="preview-benefit" key={point}><span><Check size={14} /></span>{point}</div>)}
+            </div>
+            <a className="preview-start-link" href="#choose-path">{t.previewCta}<ArrowRight size={16} /></a>
+          </div>
+          <CareerDashboardPreview lang={lang} />
+        </div>
+      </section>
+
       <section className="public-section challenge-preview-section" id="learn-by-playing" aria-labelledby="challenge-preview-title">
         <div className="challenge-preview-heading"><div className="section-heading"><span className="section-kicker">{t.challengeKicker}</span><h2 id="challenge-preview-title">{t.challengeTitle}</h2><p>{t.challengeLead}</p></div></div>
         <div className="challenge-preview-layout">
@@ -162,26 +147,21 @@ export function LandingExperience({ lang }: { lang: Language }) {
         </div>
       </section>
 
-      <section className="public-section faq-section" id="faq" aria-labelledby="faq-title">
-        <div className="section-heading"><span className="section-kicker">{faq.kicker}</span><h2 id="faq-title">{faq.title}</h2><p>{faq.lead}</p></div>
-        <div className="faq-list">
-          {faq.items.map((item, index) => {
-            const isOpen = openFaq === index
-            const answerId = `faq-answer-${index}`
-            return (
-              <article className={`faq-item${isOpen ? " is-open" : ""}`} key={item.question}>
-                <h3><button className="faq-question" type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => setOpenFaq(isOpen ? null : index)}><span>{item.question}</span><span className="faq-toggle" aria-hidden="true"><ChevronDown size={18} /></span></button></h3>
-                <div className="faq-answer" id={answerId} data-open={isOpen} aria-hidden={!isOpen}><div className="faq-answer-inner"><p>{item.answer}</p></div></div>
-              </article>
-            )
+      <section className="public-section growth-section" id="progress-journey" aria-labelledby="growth-title">
+        <div className="section-heading"><span className="section-kicker">{t.growthKicker}</span><h2 id="growth-title">{t.growthTitle}</h2><p>{t.growthLead}</p></div>
+        <div className="growth-steps" role="list">
+          {t.stages.map((stage, index) => {
+            const Icon = [Lightbulb, BookOpen, Code2, GitBranch, BadgeCheck][index]
+            return <article className="growth-step" role="listitem" key={stage.title}><span className={`growth-step-icon growth-step-icon-${index}`}><Icon size={19} /></span><span className="growth-step-number">0{index + 1}</span><h3>{stage.title}</h3><p>{stage.text}</p><span className="growth-step-metric">{stage.metric}</span></article>
           })}
         </div>
+        <div className="growth-summary-card"><div className="growth-summary-icon"><Sparkles size={17} /></div><div className="growth-summary-copy"><span>{t.growthCard}</span><strong>{t.growthEvidence}</strong></div><div className="growth-summary-stat"><span>{t.growthSkills}</span><strong>08</strong><div className="growth-summary-track"><span /></div></div><div className="growth-summary-stat"><span>{t.growthProjects}</span><strong>03</strong><div className="growth-project-dots" aria-hidden="true"><i /><i /><i /></div></div><span className="growth-badge"><Trophy size={13} />{t.growthBadge}</span></div>
       </section>
     </>
   )
 }
 
-export function CareerDashboardPreview({ lang }: { lang: Language }) {
+function CareerDashboardPreview({ lang }: { lang: Language }) {
   const ar = lang === "ar"
   const [period, setPeriod] = useState<"30d" | "90d">("90d")
   const copy = ar ? {
@@ -200,7 +180,7 @@ export function CareerDashboardPreview({ lang }: { lang: Language }) {
   const chartPoints = values.map((value, index) => `${18 + index * 54},${92 - (value - 55) * 2}`).join(" ")
 
   return (
-    <div className="platform-preview career-preview" role="region" aria-label={copy.title}>
+    <div className="platform-preview career-preview" aria-label={copy.title}>
       <div className="career-preview-topbar">
         <div className="career-preview-brand"><span className="preview-brand-mark" aria-hidden="true"><i /><i /><i /></span><strong>feynloop</strong><span className="career-brand-divider" /><span>{copy.title}</span></div>
         <div className="career-preview-actions"><span className="career-live-status"><i />{copy.updated}</span><span className="career-toolbar-icon" aria-hidden="true"><Search /></span><span className="career-toolbar-icon" aria-hidden="true"><Bell /></span><span className="career-avatar" aria-label={copy.profile}>M</span></div>
