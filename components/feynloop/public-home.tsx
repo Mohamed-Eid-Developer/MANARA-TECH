@@ -80,7 +80,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
           <a className={activeSection === "learn-by-playing" ? "is-active" : ""} aria-current={activeSection === "learn-by-playing" ? "location" : undefined} href="#learn-by-playing" onClick={() => setMobileMenuOpen(false)}>{t.navChallenge}</a>
           <a className={activeSection === "progress-journey" ? "is-active" : ""} aria-current={activeSection === "progress-journey" ? "location" : undefined} href="#progress-journey" onClick={() => setMobileMenuOpen(false)}>{t.navGrowth}</a>
         </nav>
-        <div className="public-nav-actions"><button className="public-language" onClick={toggleLanguage} aria-label={t.language}><Globe2 size={16} /><span>{t.languageLabel}</span></button><a className="public-nav-cta" href="#choose-path" onClick={() => setMobileMenuOpen(false)}>{t.start}<ArrowUpRight size={15} /></a></div>
+        <div className="public-nav-actions"><button className="public-language" onClick={toggleLanguage} aria-label={t.language}><Globe2 size={16} /><span>{t.languageLabel}</span></button></div>
       </header>
 
       <main>
