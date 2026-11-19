@@ -40,19 +40,19 @@ const copy = {
     title: "كيف تعمل فين لوب؟",
     lead: "خطوات بسيطة تحوّل خبراتك إلى خطة مهنية واضحة يمكنك اتباعها.",
     steps: [
-      { title: "ارفعي سيرتك الذاتية", text: "أضيفي سيرتك الذاتية لتستخرج فين لوب المهارات والخبرات التي تمتلكينها بالفعل.", preview: "resume" },
-      { title: "اختاري مسارك المهني", text: "حددي المسار المهني ومستوى خبرتك لتبدئي بهدف يناسبك.", preview: "path" },
-      { title: "أكملي تقييم مهاراتك", text: "أجيبي عن تقييم مخصص يقيس معرفتك الفعلية، وليس ما ورد في سيرتك فقط.", preview: "assessment" },
-      { title: "اكتشفي رؤيتك المهنية", text: "استكشفي لوحة مفصلة تعرض نقاط قوتك ومستوى مهاراتك وجاهزيتك المهنية.", preview: "dashboard" },
-      { title: "اكتشفي فجوات مهاراتك", text: "قارني مهاراتك الحالية بمتطلبات الدور وتوقعات سوق العمل ذات الصلة.", preview: "gaps" },
-      { title: "اتبعي خارطة تعلمك الشخصية", text: "تابعي خطة منظمة تضم موضوعات التعلم ومشاريع عملية وموارد ومحطات إنجاز.", preview: "roadmap" },
+      { title: "ارفع سيرتك الذاتية", text: "أضف سيرتك الذاتية لتستخرج فين لوب المهارات والخبرات التي تمتلكها بالفعل.", preview: "resume" },
+      { title: "اختر مسارك المهني", text: "حدد المسار المهني ومستوى خبرتك لتبدأ بهدف يناسبك.", preview: "path" },
+      { title: "أكمل تقييم مهاراتك", text: "أجب عن تقييم مخصص يقيس معرفتك الفعلية، وليس ما ورد في سيرتك فقط.", preview: "assessment" },
+      { title: "اكتشف رؤيتك المهنية", text: "استكشف لوحة مفصلة تعرض نقاط قوتك ومستوى مهاراتك وجاهزيتك المهنية.", preview: "dashboard" },
+      { title: "اكتشف فجوات مهاراتك", text: "قارن مهاراتك الحالية بمتطلبات الدور وتوقعات سوق العمل ذات الصلة.", preview: "gaps" },
+      { title: "اتبع خارطة تعلمك الشخصية", text: "تابع خطة منظمة تضم موضوعات التعلم ومشاريع عملية وموارد ومحطات إنجاز.", preview: "roadmap" },
     ],
-    resumeLabel: "سيرتك الذاتية", resumeName: "Maya_Karim_CV.pdf", resumeMeta: "PDF · ٢٫٤ MB", uploaded: "تم استخراج المهارات", experience: "٤ سنوات من الخبرة",
-    targetRole: "المسار المستهدف", level: "مستوى الخبرة", roleName: "مصممة منتجات", levelName: "متوسط", selected: "اختيارك الحالي",
+    resumeLabel: "سيرتك الذاتية", resumeName: "Omar_Karim_CV.pdf", resumeMeta: "PDF · ٢٫٤ MB", uploaded: "تم استخراج المهارات", experience: "٤ سنوات من الخبرة",
+    targetRole: "المسار المستهدف", level: "مستوى الخبرة", roleName: "مصمم منتجات", levelName: "متوسط", selected: "اختيارك الحالي",
     questionLabel: "السؤال ٨ من ٢٠", question: "أي أسلوب بحث يكشف حاجة غير ملباة لدى المستخدم؟", options: ["أ. تحليل المنافسين", "ب. مقابلة في سياق الاستخدام", "ج. استطلاع التفضيلات"], nextQuestion: "مخصص لأهدافك",
-    readiness: "الجاهزية المهنية", strengths: "أقوى مهاراتك", insightSkills: ["أبحاث المستخدمين", "النمذجة الأولية", "التواصل"], ready: "جاهزة للتطور", match: "التوافق مع الدور",
+    readiness: "الجاهزية المهنية", strengths: "أقوى مهاراتك", insightSkills: ["أبحاث المستخدمين", "النمذجة الأولية", "التواصل"], ready: "جاهز للتطور", match: "التوافق مع الدور",
     current: "مهاراتك", market: "متطلبات الدور", gapSkills: ["أنظمة التصميم", "سرد البيانات", "إمكانية الوصول"], develop: "مهارات للتطوير",
-    roadmapLabel: "أسابيعك الخمسة القادمة", milestones: ["أساسيات أنظمة التصميم", "إنجاز مشروع لمعرض أعمالك", "شاركي عملك للحصول على ملاحظات"], resources: "٣ موارد مختارة", milestone: "المحطة ٠١",
+    roadmapLabel: "أسابيعك الخمسة القادمة", milestones: ["أساسيات أنظمة التصميم", "إنجاز مشروع لمعرض أعمالك", "شارك عملك للحصول على ملاحظات"], resources: "٣ موارد مختارة", milestone: "المحطة ٠١",
   },
 }
 
@@ -149,7 +149,7 @@ function StepPreview({ kind, lang }: { kind: PreviewKind; lang: Language }) {
     return (
       <div className="how-step-visual" aria-hidden="true">
         <div className="how-preview-surface path-preview">
-          <div className="path-preview-heading"><span className="path-preview-avatar">M</span><span><small>{t.selected}</small><strong>{t.targetRole}</strong></span><Sparkles size={16} /></div>
+          <div className="path-preview-heading"><span className="path-preview-avatar">{ar ? "O" : "M"}</span><span><small>{t.selected}</small><strong>{t.targetRole}</strong></span><Sparkles size={16} /></div>
           <div className="path-preview-choice"><span className="path-choice-icon"><BriefcaseBusiness size={16} /></span><span><small>{t.targetRole}</small><strong>{t.roleName}</strong></span><Check size={15} /></div>
           <div className="path-preview-choice"><span className="path-choice-icon path-choice-icon-green"><ChartNoAxesCombined size={16} /></span><span><small>{t.level}</small><strong>{t.levelName}</strong></span><Check size={15} /></div>
         </div>

@@ -62,12 +62,12 @@ const experienceCopy = {
   },
   ar: {
     previewKicker: "لمحة من داخل فين لوب",
-    previewTitle: "شاهدي رحلتك وهي تتشكل.",
-    previewLead: "رؤية واضحة لما تتقنينه بالفعل، وما يمكنك تعلمه تالياً، والتقدم الذي تحرزينه في الطريق.",
+    previewTitle: "شاهد رحلتك وهي تتشكل.",
+    previewLead: "رؤية واضحة لما تجيده بالفعل، وما يمكنك تعلمه تالياً، والتقدم الذي تحرزه في الطريق.",
     previewPoints: ["ملخص لمدى توافقك مع الدور", "خارطة تعلم تسد فجواتك", "تقدم يمكنك متابعته ومشاركته"],
-    previewCta: "اختاري نقطة البداية",
+    previewCta: "اختر نقطة البداية",
     dashboardTitle: "لوحة مسارك المهني",
-    dashboardRole: "مطورة واجهات أمامية",
+    dashboardRole: "مطور واجهات أمامية",
     match: "التوافق مع الدور",
     skills: "مهاراتك",
     skillNames: ["JavaScript", "حل المشكلات", "مشاريع معرض الأعمال"],
@@ -75,41 +75,41 @@ const experienceCopy = {
     roadmapProgress: "محطتان من 5",
     completed: "مكتمل",
     inProgress: "قيد التقدم",
-    nextUp: "التالي · أنجزي مشروعاً",
+    nextUp: "التالي · أنجز مشروعاً",
     skillAnalysis: "تحليل فجوات المهارات",
     gapLabel: "3 مهارات للتطوير",
     challengeKicker: "استراحة ذهنية سريعة",
-    challengeTitle: "تعلّمي باللعب.",
-    challengeLead: "جرّبي تحدياً برمجياً صغيراً. اختاري إجابة لتحصلي على أولى نقاطك، دون الحاجة إلى حساب.",
+    challengeTitle: "تعلّم باللعب.",
+    challengeLead: "جرّب تحدياً برمجياً صغيراً. اختر إجابة لتحصل على أولى نقاطك، دون الحاجة إلى حساب.",
     challengePrompt: "ما الرقم الذي تضيفه هذه الحلقة إلى المجموع؟",
-    chooseAnswer: "اختاري إجابة واحدة",
-    checkAnswer: "تحققي من إجابتي",
-    selectFirst: "اختاري إجابة للمتابعة.",
-    tryAgain: "ليست الإجابة الصحيحة، جرّبي خياراً آخر.",
-    correct: "أحسنتِ! تضيف الحلقة 1 + 2 + 3.",
+    chooseAnswer: "اختر إجابة واحدة",
+    checkAnswer: "تحقق من إجابتي",
+    selectFirst: "اختر إجابة للمتابعة.",
+    tryAgain: "ليست الإجابة الصحيحة، جرّب خياراً آخر.",
+    correct: "أحسنت! تضيف الحلقة 1 + 2 + 3.",
     reward: "+25 نقطة خبرة",
-    badge: "حصلتِ على شارة متعلمة الحلقات",
+    badge: "حصلت على شارة متعلم الحلقات",
     streak: "معاينة سلسلة التعلم",
     weekDays: ["ن", "ث", "ر", "خ", "ج", "س", "ح"],
     days: "أيام متتالية",
-    leaderboard: "قائمة المتصدرات الأسبوعية",
+    leaderboard: "قائمة المتصدرين الأسبوعية",
     rank: "يمكن أن يكون اسمك هنا",
     xp: "نقطة هذا الأسبوع",
     growthKicker: "خطوات صغيرة، تقدم حقيقي",
-    growthTitle: "تقدمكِ، ونموكِ.",
-    growthLead: "ابني ثقتك مهارة بعد أخرى. تساعدك فين لوب على اكتشاف الفجوات، والتدرب بهدف، والاحتفاظ بدليل على ما تستطيعين إنجازه.",
+    growthTitle: "تقدمك، ونموك.",
+    growthLead: "ابنِ ثقتك مهارة بعد أخرى. تساعدك فين لوب على اكتشاف الفجوات، والتدرب بهدف، والاحتفاظ بدليل على ما تستطيع إنجازه.",
     stages: [
-      { title: "اكتشفي مهاراتك", text: "تعرّفي على نقاط قوتك والمهارات التي يتطلبها هدفك.", metric: "نقطة البداية" },
-      { title: "تعلّمي مفاهيم جديدة", text: "اتبعي دروساً قصيرة ومركزة تناسب خارطة تعلمك.", metric: "خطوتك التالية" },
-      { title: "تدرّبي بالتحديات", text: "حوّلي المعرفة الجديدة إلى ثقة من خلال التطبيق العملي.", metric: "التدريب يصنع التقدم" },
-      { title: "أنجزي مشاريع حقيقية", text: "أنشئي أعمالاً مفيدة تبيّن كيف تطبقين مهاراتك.", metric: "دليل يمكنك عرضه" },
-      { title: "تحققي من تقدمك", text: "راجعي محطاتك واحتفي بتقدمك وحددي ما يحتاج إلى تطوير.", metric: "نمو قابل للقياس" },
+      { title: "اكتشف مهاراتك", text: "تعرّف على نقاط قوتك والمهارات التي يتطلبها هدفك.", metric: "نقطة البداية" },
+      { title: "تعلّم مفاهيم جديدة", text: "اتبع دروساً قصيرة ومركزة تناسب خارطة تعلمك.", metric: "خطوتك التالية" },
+      { title: "تدرّب بالتحديات", text: "حوّل المعرفة الجديدة إلى ثقة من خلال التطبيق العملي.", metric: "التدريب يصنع التقدم" },
+      { title: "أنجز مشاريع حقيقية", text: "أنشئ أعمالاً مفيدة تبيّن كيف تطبق مهاراتك.", metric: "دليل يمكنك عرضه" },
+      { title: "تحقق من تقدمك", text: "راجع محطاتك واحتفل بتقدمك وحدد ما يحتاج إلى تطوير.", metric: "نمو قابل للقياس" },
     ],
     growthCard: "ملخص تقدمك",
     growthSkills: "مهارات تم تطويرها",
     growthProjects: "مشاريع مكتملة",
     growthEvidence: "دليل عملي أنجزته بنفسك",
-    growthBadge: "متعلّمة مستمرة",
+    growthBadge: "متعلّم مستمر",
   },
 }
 
@@ -133,13 +133,13 @@ const faqCopy = {
     title: "الأسئلة الشائعة",
     lead: "إجابات واضحة حول اختيار المسار وبناء المهارات مع فين لوب.",
     items: [
-      { question: "ما هي فين لوب؟", answer: "فين لوب منصة للتعلم والتطور المهني تساعدك على استكشاف اتجاهات مهنية أو بناء مهارات لدور تطمحين إليه." },
-      { question: "كيف تعمل مسارات التعلم؟", answer: "يبدأ مسار اكتشفي مساري باهتماماتك ويساعدك على استكشاف المهن وخارطة التعلم. أما حلّلي مساري المهني فيقارن سيرتك ومهاراتك بدور مستهدف لتحديد الفجوات." },
-      { question: "من يمكنه استخدام فين لوب؟", answer: "يمكن لأي شخص يستكشف اتجاهاً مهنياً أو يستعد لدور وظيفي استخدام فين لوب. يمكنك البدء دون هدف محدد أو مع مهنة تطمحين إليها." },
-      { question: "كيف أتابع تقدمي؟", answer: "تعرض خارطة التعلم ولوحة المعلومات المحطات والأنشطة المكتملة وتطور المهارات والخطوات التالية لتعرفي ما أنجزته وما يمكنك التركيز عليه." },
-      { question: "هل يمكنني التبديل بين مسارات التعلم؟", answer: "نعم. اختاري المسار الأنسب لهدفك الحالي، ويمكنك استكشاف اتجاه آخر أو دور مختلف عندما تتغير خططك." },
-      { question: "هل تناسب فين لوب المبتدئات؟", answer: "نعم. ابدئي باستكشاف مهني موجه أو بهدف وظيفي، ثم تابعي خطوات تعلم مركزة وتحديات عملية بالسرعة التي تناسبك." },
-      { question: "كيف تخصص فين لوب تجربة التعلم؟", answer: "تساعد إجابات التقييم، أو سيرتك والدور المستهدف، على تشكيل الأدوار والمهارات في خارطة التعلم كي تركزي على الفجوات المناسبة لهدفك." },
+      { question: "ما هي فين لوب؟", answer: "فين لوب منصة للتعلم والتطور المهني تساعدك على استكشاف اتجاهات مهنية أو بناء مهارات لدور تطمح إليه." },
+      { question: "كيف تعمل مسارات التعلم؟", answer: "يبدأ مسار اكتشف مسارك باهتماماتك ويساعدك على استكشاف المهن وخارطة التعلم. أما حلّل مسارك المهني فيقارن سيرتك ومهاراتك بدور مستهدف لتحديد الفجوات." },
+      { question: "من يمكنه استخدام فين لوب؟", answer: "يمكن لأي شخص يستكشف اتجاهاً مهنياً أو يستعد لدور وظيفي استخدام فين لوب. يمكنك البدء دون هدف محدد أو مع مهنة تطمح إليها." },
+      { question: "كيف أتابع تقدمي؟", answer: "تعرض خارطة التعلم ولوحة المعلومات المحطات والأنشطة المكتملة وتطور المهارات والخطوات التالية لتعرف ما أنجزته وما يمكنك التركيز عليه." },
+      { question: "هل يمكنني التبديل بين مسارات التعلم؟", answer: "نعم. اختر المسار الأنسب لهدفك الحالي، ويمكنك استكشاف اتجاه آخر أو استهداف دور مختلف عندما تتغير خططك." },
+      { question: "هل تناسب فين لوب المبتدئين؟", answer: "نعم. ابدأ باستكشاف مهني موجه أو بهدف وظيفي، ثم تابع خطوات تعلم مركزة وتحديات عملية بالسرعة التي تناسبك." },
+      { question: "كيف تخصص فين لوب تجربة التعلم؟", answer: "تساعد إجابات التقييم، أو سيرتك والدور المستهدف، على تشكيل الأدوار والمهارات في خارطة التعلم كي تركز على الفجوات المناسبة لهدفك." },
     ],
   },
 }
@@ -157,7 +157,7 @@ export function LandingExperience({ lang }: { lang: Language }) {
           <ChallengeCard lang={lang} />
           <aside className="gamification-preview" aria-label={t.streak}>
             <div className="streak-preview-card"><span className="gamification-icon streak-icon"><Flame size={19} /></span><div><span>{t.streak}</span><strong>4 <small>{t.days}</small></strong></div><div className="streak-week" aria-label={lang === "ar" ? "سلسلة تعلم لأربعة أيام" : "4 day streak"}>{t.weekDays.map((day, index) => <i className={index < 3 ? "is-done" : index === 3 ? "is-today" : ""} key={`${day}-${index}`}>{day}</i>)}</div></div>
-            <div className="leaderboard-preview-card"><div className="leaderboard-heading"><span className="gamification-icon trophy-icon"><Trophy size={18} /></span><strong>{t.leaderboard}</strong></div><div className="leaderboard-row"><span className="leader-rank">01</span><span className="leader-avatar">M</span><span className="leader-name">Maya</span><strong>120 <small>XP</small></strong></div><div className="leaderboard-row"><span className="leader-rank">02</span><span className="leader-avatar learner-avatar">F</span><span className="leader-name">{t.rank}</span><strong>95 <small>{t.xp}</small></strong></div></div>
+            <div className="leaderboard-preview-card"><div className="leaderboard-heading"><span className="gamification-icon trophy-icon"><Trophy size={18} /></span><strong>{t.leaderboard}</strong></div><div className="leaderboard-row"><span className="leader-rank">01</span><span className="leader-avatar">M</span><span className="leader-name">Maya</span><strong>120 <small>XP</small></strong></div><div className="leaderboard-row"><span className="leader-rank">02</span><span className="leader-avatar learner-avatar">{lang === "ar" ? "ع" : "F"}</span><span className="leader-name">{t.rank}</span><strong>95 <small>{t.xp}</small></strong></div></div>
           </aside>
         </div>
       </section>
@@ -185,7 +185,7 @@ export function CareerDashboardPreview({ lang }: { lang: Language }) {
   const ar = lang === "ar"
   const [period, setPeriod] = useState<"30d" | "90d">("90d")
   const copy = ar ? {
-    title: "ذكاء المسار المهني", dashboard: "لوحة المسار", roadmapNav: "خارطة التعلم", marketNav: "رؤى السوق", search: "بحث", welcome: "صباح الخير، مايا", subtitle: "رحلتك إلى مصممة منتجات الذكاء الاصطناعي", role: "مصممة منتجات الذكاء الاصطناعي", updated: "تم التحديث الآن", readiness: "الجاهزية المهنية", outOf: "من أصل 100", readinessText: "أنتِ على بُعد 4 مهارات من الجاهزية للدور المستهدف.", insight: "اقتراح الذكاء الاصطناعي", insightText: "ركّزي على النمذجة بالذكاء الاصطناعي هذا الأسبوع لرفع توافقك المتوقع.", skillsCovered: "مهارات مثبتة", projects: "مشاريع المعرض", demand: "طلب السوق", gap: "فجوة مهارة واحدة ذات أولوية", analysis: "تحليل فجوة المهارات", compare: "مستواك الحالي مقابل متطلبات الدور", current: "مستواك", required: "متطلبات السوق", strong: "قوي", developing: "قيد التطوير", focus: "أولوية", skills: ["استراتيجية المنتج", "فيجما وأنظمة التصميم", "أبحاث المستخدمين", "سرد البيانات", "النمذجة بالذكاء الاصطناعي"], market: "إشارات السوق", demandLabel: "مؤشر الطلب", demandUp: "زيادة سنوية", trending: "أكثر المهارات طلباً", trendSkills: ["نمذجة الذكاء الاصطناعي", "أنظمة التصميم", "تحليلات المنتج"], roadmap: "خارطتك الشخصية", roadmapSub: "5 محطات · 3 مكتملة", viewRoadmap: "عرض الخارطة", milestones: ["أساسيات التصميم", "أبحاث المستخدمين", "استراتيجية المنتج", "النمذجة بالذكاء الاصطناعي", "مشروع معرض الأعمال"], done: "مكتمل", inProgress: "قيد التنفيذ", next: "التالي", growth: "تحليلات نمو المهارات", growthSub: "متوسط التوافق مع الدور", last30: "30 يوماً", last90: "90 يوماً", thisPeriod: "خلال هذه الفترة", up: "نقاط", game: "زخم التعلّم", level: "المستوى", xp: "نقطة خبرة", streak: "سلسلة الأيام", rank: "الترتيب", days: "يوماً", leaderboard: "أفضل 8%", chartMonths: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"], periodValues: ["61", "65", "68", "72", "75", "78"], weeklyGrowth: "+12% هذا الشهر", view: "عرض التفاصيل", profile: "ملف مايا الشخصي", levelLabel: "مصممة ناشئة"
+    title: "ذكاء المسار المهني", dashboard: "لوحة المسار", roadmapNav: "خارطة التعلم", marketNav: "رؤى السوق", search: "بحث", welcome: "صباح الخير، عمر", subtitle: "رحلتك إلى مصمم منتجات الذكاء الاصطناعي", role: "مصمم منتجات الذكاء الاصطناعي", updated: "تم التحديث الآن", readiness: "الجاهزية المهنية", outOf: "من أصل 100", readinessText: "أنت على بُعد 4 مهارات من الجاهزية للدور المستهدف.", insight: "اقتراح الذكاء الاصطناعي", insightText: "ركّز على النمذجة بالذكاء الاصطناعي هذا الأسبوع لرفع توافقك المتوقع.", skillsCovered: "مهارات مثبتة", projects: "مشاريع المعرض", demand: "طلب السوق", gap: "فجوة مهارة واحدة ذات أولوية", analysis: "تحليل فجوة المهارات", compare: "مستواك الحالي مقابل متطلبات الدور", current: "مستواك", required: "متطلبات السوق", strong: "قوي", developing: "قيد التطوير", focus: "أولوية", skills: ["استراتيجية المنتج", "فيجما وأنظمة التصميم", "أبحاث المستخدمين", "سرد البيانات", "النمذجة بالذكاء الاصطناعي"], market: "إشارات السوق", demandLabel: "مؤشر الطلب", demandUp: "زيادة سنوية", trending: "أكثر المهارات طلباً", trendSkills: ["نمذجة الذكاء الاصطناعي", "أنظمة التصميم", "تحليلات المنتج"], roadmap: "خارطتك الشخصية", roadmapSub: "5 محطات · 3 مكتملة", viewRoadmap: "عرض الخارطة", milestones: ["أساسيات التصميم", "أبحاث المستخدمين", "استراتيجية المنتج", "النمذجة بالذكاء الاصطناعي", "مشروع معرض الأعمال"], done: "مكتمل", inProgress: "قيد التنفيذ", next: "التالي", growth: "تحليلات نمو المهارات", growthSub: "متوسط التوافق مع الدور", last30: "30 يوماً", last90: "90 يوماً", thisPeriod: "خلال هذه الفترة", up: "نقاط", game: "زخم التعلّم", level: "المستوى", xp: "نقطة خبرة", streak: "سلسلة الأيام", rank: "الترتيب", days: "يوماً", leaderboard: "أفضل 8%", chartMonths: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"], periodValues: ["61", "65", "68", "72", "75", "78"], weeklyGrowth: "+12% هذا الشهر", view: "عرض التفاصيل", profile: "ملف عمر الشخصي", levelLabel: "مصمم ناشئ"
   } : {
     title: "Career intelligence", dashboard: "Overview", roadmapNav: "My roadmap", marketNav: "Market insights", search: "Search", welcome: "Good morning, Maya", subtitle: "Your journey to AI product designer", role: "AI product designer", updated: "Updated just now", readiness: "Career readiness", outOf: "out of 100", readinessText: "You are 4 skills away from your target role readiness.", insight: "AI career insight", insightText: "Focus on AI prototyping this week to lift your projected role fit.", skillsCovered: "Skills validated", projects: "Portfolio projects", demand: "Market demand", gap: "1 priority skill gap", analysis: "AI skill gap analysis", compare: "Your current level vs. role requirements", current: "Your level", required: "Market req.", strong: "Strong", developing: "Developing", focus: "Focus next", skills: ["Product strategy", "Figma & design systems", "User research", "Data storytelling", "AI prototyping"], market: "Market signals", demandLabel: "Demand index", demandUp: "YoY growth", trending: "Most requested skills", trendSkills: ["AI prototyping", "Design systems", "Product analytics"], roadmap: "Your learning roadmap", roadmapSub: "5 milestones · 3 complete", viewRoadmap: "View roadmap", milestones: ["Design foundations", "User research", "Product strategy", "AI prototyping", "Portfolio project"], done: "Complete", inProgress: "In progress", next: "Up next", growth: "Skill growth analytics", growthSub: "Average role-fit score", last30: "30 days", last90: "90 days", thisPeriod: "this period", up: "pts", game: "Learning momentum", level: "LEVEL", xp: "TOTAL XP", streak: "DAY STREAK", rank: "RANK", days: "days", leaderboard: "Top 8%", chartMonths: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], periodValues: ["61", "65", "68", "72", "75", "78"], weeklyGrowth: "+12% this month", view: "View details", profile: "Maya’s profile", levelLabel: "Rising designer"
   }
