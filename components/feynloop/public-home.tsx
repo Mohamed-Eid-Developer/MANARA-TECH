@@ -8,6 +8,7 @@ import {
   SearchCheck, Sparkles, Target, X,
 } from "lucide-react"
 import type { Language, Section } from "./types"
+import { HowItWorksSection } from "./how-it-works-section"
 import { LandingExperience } from "./landing-experience"
 import { LearningJourneySection } from "./learning-journey-section"
 
@@ -15,7 +16,7 @@ type Journey = Extract<Section, "discover" | "analyze">
 
 const copy = {
   en: {
-    navHome: "Home", navAbout: "About", navJourney: "Your Learning Journey", navPlatform: "Platform", navFaq: "FAQ", navOpen: "Open menu", navClose: "Close menu", start: "Start your journey", language: "Switch language to Arabic", languageLabel: "العربية",
+    navHome: "Home", navHow: "How It Works", navAbout: "About", navJourney: "Your Learning Journey", navPlatform: "Platform", navFaq: "FAQ", navOpen: "Open menu", navClose: "Close menu", start: "Start your journey", language: "Switch language to Arabic", languageLabel: "العربية",
     eyebrow: "CAREER CLARITY, BUILT AROUND YOU", heroTitle: "Your next chapter starts with a clearer path.", heroLead: "FeynLoop helps you discover a career that fits—or build the skills for the one you already want.", heroBody: "Turn the guesswork of career growth into small, confident steps shaped by real-world role requirements.", heroCta: "Start Your Journey", howCta: "See how it works", proof: "A thoughtful place to explore what’s next", marketTitle: "Built around real market skills", marketText: "Know what roles ask for, then focus your learning where it matters.", heroNote: "Small steps. Real momentum.", heroNoteSub: "A career journey that moves at your pace.", scroll: "Scroll to explore", ticker1: "Discover your direction", ticker2: "Build useful skills", ticker3: "Show what you can do",
     howEyebrow: "A CLEARER WAY FORWARD", howTitle: "From wondering to moving forward.", howLead: "A guided journey that meets you where you are—and helps you take the next step with purpose.", direction: "Discover your direction", directionText: "Explore roles that fit your strengths and interests.", skills: "Understand your skills", skillsText: "See the abilities you already bring.", gaps: "Identify your gaps", gapsText: "Compare your profile with real role requirements.", learn: "Learn & practice", learnText: "Follow a focused roadmap and try hands-on challenges.", prove: "Prove your skills", proveText: "Collect projects and milestones that show your growth.", track: "Track your progress", trackText: "Celebrate steady progress and keep your momentum.",
     unsureLabel: "STARTING WITH CURIOSITY", unsureTitle: "Not sure which career is right for you?", unsureText: "Explore your strengths, try a mini challenge, and see career paths you can grow into.", unsureSteps: ["Answer a short assessment", "Explore matched careers", "Get a learning roadmap"],
@@ -23,7 +24,7 @@ const copy = {
     pathEyebrow: "TWO WAYS TO FIND YOUR NEXT STEP", pathTitle: "Choose the journey that feels right.", pathLead: "Start with a question, or start with a goal. We’ll help you make a plan either way.", discoverLabel: "FOR THE CURIOUS", discoverTitle: "Discover My Path", discoverText: "Not sure which career suits you? Take a thoughtful assessment, explore recommended roles, try mini challenges, and receive a personalized learning roadmap.", discoverPoints: ["A short strengths and interests assessment", "Career recommendations to explore", "Mini challenges and a personalized roadmap"], discoverCta: "Explore careers", analyzeLabel: "FOR THE FOCUSED", analyzeTitle: "Analyze My Career", analyzeText: "Already have a target career? Add your CV, compare your skills with current role requirements, uncover gaps, and get a personalized improvement plan.", analyzePoints: ["Compare your skills with job requirements", "Understand strengths and areas to build", "Get a clear, actionable improvement plan"], analyzeCta: "Analyze my skills", discoverVisual: "Find a role that fits", analyzeVisual: "See what to learn next", howMany: "A simple path, shaped around you", footnote: "No pressure to have it all figured out. Just a good place to begin.", benefitsEyebrow: "A BETTER WAY TO GROW", benefitsTitle: "What you gain with FeynLoop", benefitsLead: "Make your next move with more confidence, clearer priorities, and proof of what you can do.", benefits: [{ title: "Career clarity", text: "See which directions fit your interests, strengths, and ambitions." }, { title: "Market awareness", text: "Focus on the skills employers actually ask for in your target role." }, { title: "Personalized learning", text: "Follow a roadmap shaped around the skills you want to build next." }, { title: "Practical experience", text: "Learn by making projects and tackling hands-on challenges." }, { title: "Skill validation", text: "Check your progress and see your strengths take shape over time." }, { title: "Momentum that lasts", text: "Keep showing up with small wins, streaks, and meaningful milestones." }],
   },
   ar: {
-    navHome: "الرئيسية", navAbout: "نبذة عنا", navJourney: "رحلتك التعليمية", navPlatform: "المنصة", navFaq: "الأسئلة الشائعة", navOpen: "فتح القائمة", navClose: "إغلاق القائمة", start: "ابدئي رحلتك", language: "التبديل إلى الإنجليزية", languageLabel: "English",
+    navHome: "الرئيسية", navHow: "كيف تعمل", navAbout: "نبذة عنا", navJourney: "رحلتك التعليمية", navPlatform: "المنصة", navFaq: "الأسئلة الشائعة", navOpen: "فتح القائمة", navClose: "إغلاق القائمة", start: "ابدئي رحلتك", language: "التبديل إلى الإنجليزية", languageLabel: "English",
     eyebrow: "وضوح مهني، مصمم حولك", heroTitle: "فصلك المهني القادم يبدأ بمسار أوضح.", heroLead: "تساعدك فين لوب على اكتشاف مهنة تناسبك، أو بناء المهارات للمهنة التي تطمحين إليها.", heroBody: "حوّلي حيرة التطور المهني إلى خطوات صغيرة وواثقة، مستندة إلى متطلبات الوظائف الواقعية.", heroCta: "ابدئي رحلتك", howCta: "اكتشفي كيف تعمل", proof: "مساحة هادئة لاستكشاف خطوتك القادمة", marketTitle: "مهارات مستمدة من سوق العمل", marketText: "تعرّفي على متطلبات المهن وركّزي تعلّمك حيث يصنع فرقاً.", heroNote: "خطوات صغيرة. أثر حقيقي.", heroNoteSub: "رحلة مهنية تسير بإيقاعك.", scroll: "تابعي لاستكشاف المزيد", ticker1: "اكتشفي اتجاهك", ticker2: "ابني مهارات مفيدة", ticker3: "أظهري ما تستطيعين", 
     howEyebrow: "طريق أوضح إلى الأمام", howTitle: "من التساؤل إلى التقدم.", howLead: "رحلة موجهة تبدأ من مكانك وتساعدك على اتخاذ الخطوة التالية بهدف واضح.", direction: "اكتشفي اتجاهك", directionText: "استكشفي أدواراً تناسب نقاط قوتك واهتماماتك.", skills: "افهمي مهاراتك", skillsText: "تعرّفي على القدرات التي تمتلكينها بالفعل.", gaps: "حددي الفجوات", gapsText: "قارني ملفك بمتطلبات الأدوار الواقعية.", learn: "تعلّمي وتدرّبي", learnText: "اتبعي خارطة مركزة وجرّبي تحديات عملية.", prove: "أثبتي مهاراتك", proveText: "اجمعي المشاريع والمحطات التي تُظهر تطورك.", track: "تابعي تقدمك", trackText: "احتفي بالتقدم المستمر وحافظي على حماسك.",
     unsureLabel: "ابدئي بالفضول", unsureTitle: "لست متأكدة من المسار المناسب؟", unsureText: "اكتشفي نقاط قوتك، وجربي تحدياً صغيراً، وتعرّفي على مسارات يمكنك التطور فيها.", unsureSteps: ["أجيبي عن تقييم قصير", "استكشفي المهن المقترحة", "احصلي على خارطة تعلم"],
@@ -41,7 +42,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    const sections = ["home", "benefits", "how-it-works", "choose-path", "journey-preview", "progress-journey", "learn-by-playing", "faq"]
+    const sections = ["home", "how-it-works", "benefits", "your-learning-journey", "choose-path", "journey-preview", "progress-journey", "learn-by-playing", "faq"]
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null)
     const nav = document.querySelector<HTMLElement>(".public-nav")
@@ -58,7 +59,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
         ?? sections[0]
 
       const navSection = current.id === "choose-path"
-        ? "how-it-works"
+        ? "your-learning-journey"
         : current.id === "progress-journey" || current.id === "learn-by-playing"
           ? "journey-preview"
           : current.id
@@ -104,8 +105,9 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
         <button className="public-mobile-toggle" type="button" aria-label={mobileMenuOpen ? t.navClose : t.navOpen} aria-expanded={mobileMenuOpen} aria-controls="public-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         <nav id="public-navigation" className={`public-nav-links ${mobileMenuOpen ? "is-open" : ""}`} aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
           <a className={activeSection === "home" ? "is-active" : ""} aria-current={activeSection === "home" ? "location" : undefined} href="#home" onClick={() => setMobileMenuOpen(false)}>{t.navHome}</a>
+          <a className={activeSection === "how-it-works" ? "is-active" : ""} aria-current={activeSection === "how-it-works" ? "location" : undefined} href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>{t.navHow}</a>
           <a className={activeSection === "benefits" ? "is-active" : ""} aria-current={activeSection === "benefits" ? "location" : undefined} href="#benefits" onClick={() => setMobileMenuOpen(false)}>{t.navAbout}</a>
-          <a className={activeSection === "how-it-works" ? "is-active" : ""} aria-current={activeSection === "how-it-works" ? "location" : undefined} href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>{t.navJourney}</a>
+          <a className={activeSection === "your-learning-journey" ? "is-active" : ""} aria-current={activeSection === "your-learning-journey" ? "location" : undefined} href="#your-learning-journey" onClick={() => setMobileMenuOpen(false)}>{t.navJourney}</a>
           <a className={activeSection === "journey-preview" ? "is-active" : ""} aria-current={activeSection === "journey-preview" ? "location" : undefined} href="#journey-preview" onClick={() => setMobileMenuOpen(false)}>{t.navPlatform}</a>
           <a className={activeSection === "faq" ? "is-active" : ""} aria-current={activeSection === "faq" ? "location" : undefined} href="#faq" onClick={() => setMobileMenuOpen(false)}>{t.navFaq}</a>
         </nav>
@@ -131,6 +133,8 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
           </div>
           <a href="#how-it-works" className="hero-scroll" aria-label={t.scroll}><span>{t.scroll}</span><ArrowDown size={14} /></a>
         </section>
+
+        <HowItWorksSection lang={lang} />
 
         <section className="public-proof-strip" aria-label={t.howMany}><span>{t.howMany}</span><i /><span>{t.ticker1}</span><i /><span>{t.ticker2}</span><i /><span>{t.ticker3}</span>        </section>
 

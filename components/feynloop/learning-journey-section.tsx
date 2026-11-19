@@ -84,7 +84,7 @@ export function LearningJourneySection({ lang, onStartJourney }: { lang: Languag
   ]
 
   return (
-    <section className="public-section learning-journey-section" id="how-it-works" aria-labelledby="learning-journey-title">
+    <section className="public-section learning-journey-section" id="your-learning-journey" aria-labelledby="learning-journey-title">
       <div className="section-heading">
         <span className="section-kicker">{t.kicker}</span>
         <h2 id="learning-journey-title">{t.title}</h2>
