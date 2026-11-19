@@ -2,8 +2,10 @@
 
 import { useState } from "react"
 import {
-  Activity, ArrowRight, BadgeCheck, BookOpen, Braces, Check, Code2,
-  Flame, GitBranch, Lightbulb, Sparkles, Trophy,
+  ArrowRight, BadgeCheck, Bell, BookOpen, Braces, BriefcaseBusiness, Check,
+  Activity, ChevronDown, CircleCheck, Code2, Crown, Flame, Gauge,
+  GitBranch, GraduationCap, LayoutDashboard, Lightbulb, Medal, Search,
+  Sparkles, Target, TrendingUp, Trophy, Zap,
 } from "lucide-react"
 import type { Language } from "./types"
 
@@ -130,23 +132,7 @@ export function LandingExperience({ lang }: { lang: Language }) {
             </div>
             <a className="preview-start-link" href="#choose-path">{t.previewCta}<ArrowRight size={16} /></a>
           </div>
-          <div className="platform-preview" aria-label={t.dashboardTitle}>
-            <div className="platform-preview-topbar"><span className="preview-brand-mark" aria-hidden="true"><i /><i /><i /></span><span className="platform-preview-title">{t.dashboardTitle}</span><span className="preview-profile" aria-hidden="true">F</span></div>
-            <div className="platform-preview-body">
-              <div className="preview-welcome"><div><span className="preview-overline">{t.dashboardRole}</span><h3>{t.skillAnalysis}</h3></div><div className="match-score"><span>{t.match}</span><strong>78%</strong></div></div>
-              <div className="preview-skill-grid">
-                <div className="preview-skill-panel"><div className="preview-panel-heading"><strong>{t.skills}</strong><span>{t.gapLabel}</span></div>
-                  {[82, 64, 48].map((value, index) => <div className="preview-skill-row" key={t.skillNames[index]}><div><span>{t.skillNames[index]}</span><strong>{value}%</strong></div><div className="preview-progress-track" role="progressbar" aria-label={`${t.skillNames[index]} ${t.skills}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{ width: `${value}%` }} /></div></div>)}
-                </div>
-                <div className="preview-roadmap-panel"><div className="preview-panel-heading"><strong>{t.roadmap}</strong><span>{t.roadmapProgress}</span></div><div className="preview-roadmap-track"><span /></div>
-                  <div className="preview-milestone is-complete"><span><Check size={11} /></span><div><strong>{lang === "ar" ? "أساسيات الويب" : "Web foundations"}</strong><small>{t.completed}</small></div></div>
-                  <div className="preview-milestone is-complete"><span><Check size={11} /></span><div><strong>{lang === "ar" ? "أساسيات JavaScript" : "JavaScript essentials"}</strong><small>{t.completed}</small></div></div>
-                  <div className="preview-milestone is-active"><span><BookOpen size={11} /></span><div><strong>{t.nextUp}</strong><small>{t.inProgress}</small></div></div>
-                </div>
-              </div>
-              <div className="preview-dashboard-footer"><span><Activity size={14} />{lang === "ar" ? "تقدمك هذا الأسبوع" : "Your progress this week"}</span><strong>+12%</strong><div className="preview-sparkline" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div></div>
-            </div>
-          </div>
+          <CareerDashboardPreview lang={lang} />
         </div>
       </section>
 
@@ -172,6 +158,80 @@ export function LandingExperience({ lang }: { lang: Language }) {
         <div className="growth-summary-card"><div className="growth-summary-icon"><Sparkles size={17} /></div><div className="growth-summary-copy"><span>{t.growthCard}</span><strong>{t.growthEvidence}</strong></div><div className="growth-summary-stat"><span>{t.growthSkills}</span><strong>08</strong><div className="growth-summary-track"><span /></div></div><div className="growth-summary-stat"><span>{t.growthProjects}</span><strong>03</strong><div className="growth-project-dots" aria-hidden="true"><i /><i /><i /></div></div><span className="growth-badge"><Trophy size={13} />{t.growthBadge}</span></div>
       </section>
     </>
+  )
+}
+
+function CareerDashboardPreview({ lang }: { lang: Language }) {
+  const ar = lang === "ar"
+  const [period, setPeriod] = useState<"30d" | "90d">("90d")
+  const copy = ar ? {
+    title: "ذكاء المسار المهني", dashboard: "لوحة المسار", roadmapNav: "خارطة التعلم", marketNav: "رؤى السوق", search: "بحث", welcome: "صباح الخير، مايا", subtitle: "رحلتك إلى مصممة منتجات الذكاء الاصطناعي", role: "مصممة منتجات الذكاء الاصطناعي", updated: "تم التحديث الآن", readiness: "الجاهزية المهنية", outOf: "من أصل 100", readinessText: "أنتِ على بُعد 4 مهارات من الجاهزية للدور المستهدف.", insight: "اقتراح الذكاء الاصطناعي", insightText: "ركّزي على النمذجة بالذكاء الاصطناعي هذا الأسبوع لرفع توافقك المتوقع.", skillsCovered: "مهارات مثبتة", projects: "مشاريع المعرض", demand: "طلب السوق", gap: "فجوة مهارة واحدة ذات أولوية", analysis: "تحليل فجوة المهارات", compare: "مستواك الحالي مقابل متطلبات الدور", current: "مستواك", required: "متطلبات السوق", strong: "قوي", developing: "قيد التطوير", focus: "أولوية", skills: ["استراتيجية المنتج", "فيجما وأنظمة التصميم", "أبحاث المستخدمين", "سرد البيانات", "النمذجة بالذكاء الاصطناعي"], market: "إشارات السوق", demandLabel: "مؤشر الطلب", demandUp: "زيادة سنوية", trending: "أكثر المهارات طلباً", trendSkills: ["نمذجة الذكاء الاصطناعي", "أنظمة التصميم", "تحليلات المنتج"], roadmap: "خارطتك الشخصية", roadmapSub: "5 محطات · 3 مكتملة", viewRoadmap: "عرض الخارطة", milestones: ["أساسيات التصميم", "أبحاث المستخدمين", "استراتيجية المنتج", "النمذجة بالذكاء الاصطناعي", "مشروع معرض الأعمال"], done: "مكتمل", inProgress: "قيد التنفيذ", next: "التالي", growth: "تحليلات نمو المهارات", growthSub: "متوسط التوافق مع الدور", last30: "30 يوماً", last90: "90 يوماً", thisPeriod: "خلال هذه الفترة", up: "نقاط", game: "زخم التعلّم", level: "المستوى", xp: "نقطة خبرة", streak: "سلسلة الأيام", rank: "الترتيب", days: "يوماً", leaderboard: "أفضل 8%", chartMonths: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"], periodValues: ["61", "65", "68", "72", "75", "78"], weeklyGrowth: "+12% هذا الشهر", view: "عرض التفاصيل", profile: "ملف مايا الشخصي", levelLabel: "مصممة ناشئة"
+  } : {
+    title: "Career intelligence", dashboard: "Overview", roadmapNav: "My roadmap", marketNav: "Market insights", search: "Search", welcome: "Good morning, Maya", subtitle: "Your journey to AI product designer", role: "AI product designer", updated: "Updated just now", readiness: "Career readiness", outOf: "out of 100", readinessText: "You are 4 skills away from your target role readiness.", insight: "AI career insight", insightText: "Focus on AI prototyping this week to lift your projected role fit.", skillsCovered: "Skills validated", projects: "Portfolio projects", demand: "Market demand", gap: "1 priority skill gap", analysis: "AI skill gap analysis", compare: "Your current level vs. role requirements", current: "Your level", required: "Market req.", strong: "Strong", developing: "Developing", focus: "Focus next", skills: ["Product strategy", "Figma & design systems", "User research", "Data storytelling", "AI prototyping"], market: "Market signals", demandLabel: "Demand index", demandUp: "YoY growth", trending: "Most requested skills", trendSkills: ["AI prototyping", "Design systems", "Product analytics"], roadmap: "Your learning roadmap", roadmapSub: "5 milestones · 3 complete", viewRoadmap: "View roadmap", milestones: ["Design foundations", "User research", "Product strategy", "AI prototyping", "Portfolio project"], done: "Complete", inProgress: "In progress", next: "Up next", growth: "Skill growth analytics", growthSub: "Average role-fit score", last30: "30 days", last90: "90 days", thisPeriod: "this period", up: "pts", game: "Learning momentum", level: "LEVEL", xp: "TOTAL XP", streak: "DAY STREAK", rank: "RANK", days: "days", leaderboard: "Top 8%", chartMonths: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], periodValues: ["61", "65", "68", "72", "75", "78"], weeklyGrowth: "+12% this month", view: "View details", profile: "Maya’s profile", levelLabel: "Rising designer"
+  }
+  const skills = [
+    { current: 82, target: 90, status: "strong" },
+    { current: 74, target: 85, status: "strong" },
+    { current: 68, target: 80, status: "developing" },
+    { current: 52, target: 76, status: "developing" },
+    { current: 41, target: 72, status: "focus" },
+  ]
+  const values = period === "90d" ? [61, 65, 68, 72, 75, 78] : [70, 71, 73, 74, 76, 78]
+  const chartPoints = values.map((value, index) => `${18 + index * 54},${92 - (value - 55) * 2}`).join(" ")
+
+  return (
+    <div className="platform-preview career-preview" aria-label={copy.title}>
+      <div className="career-preview-topbar">
+        <div className="career-preview-brand"><span className="preview-brand-mark" aria-hidden="true"><i /><i /><i /></span><strong>feynloop</strong><span className="career-brand-divider" /><span>{copy.title}</span></div>
+        <div className="career-preview-actions"><span className="career-live-status"><i />{copy.updated}</span><span className="career-toolbar-icon" aria-hidden="true"><Search /></span><span className="career-toolbar-icon" aria-hidden="true"><Bell /></span><span className="career-avatar" aria-label={copy.profile}>M</span></div>
+      </div>
+      <div className="career-preview-shell">
+        <aside className="career-preview-sidebar" aria-label={ar ? "قائمة لوحة المعلومات" : "Dashboard navigation"}>
+          <span className="career-side-active" aria-label={copy.dashboard}><LayoutDashboard /></span><span aria-label={copy.roadmapNav}><GraduationCap /></span><span aria-label={copy.marketNav}><TrendingUp /></span><span aria-label={ar ? "الإنجازات" : "Achievements"}><Trophy /></span>
+          <span className="career-side-spacer" /><span className="career-side-avatar">M</span>
+        </aside>
+        <div className="career-preview-content">
+          <div className="career-dashboard-heading"><div><span>{copy.welcome}</span><h3>{copy.subtitle}</h3></div><span className="career-role-select" aria-hidden="true"><BriefcaseBusiness />{copy.role}<ChevronDown /></span></div>
+          <div className="career-readiness-grid">
+            <section className="career-readiness-card" aria-label={copy.readiness}>
+              <div className="readiness-copy"><span className="career-overline"><Sparkles />{copy.readiness}</span><h4>{copy.role}</h4><p>{copy.readinessText}</p><div className="readiness-tags"><span><CircleCheck />{copy.skillsCovered} <b>14/18</b></span><span><Target />{copy.projects} <b>3/5</b></span></div></div>
+              <div className="readiness-visual"><div className="readiness-ring" role="progressbar" aria-label={copy.readiness} aria-valuemin={0} aria-valuemax={100} aria-valuenow={78}><span><strong>78</strong><small>%</small><em>{copy.outOf}</em></span></div><div className="readiness-ring-label"><TrendingUp />{copy.weeklyGrowth}</div></div>
+              <div className="career-ai-note"><span><Sparkles /></span><div><strong>{copy.insight}</strong><p>{copy.insightText}</p></div><ArrowRight /></div>
+            </section>
+            <div className="career-summary-stack"><div className="career-summary-card"><span className="summary-icon summary-icon-blue"><Gauge /></span><span>{ar ? "توافق الدور" : "Role match"}</span><strong>78<small>%</small></strong><em>+8%</em></div><div className="career-summary-card"><span className="summary-icon summary-icon-violet"><Zap /></span><span>{copy.demand}</span><strong>92<small>/100</small></strong><em>+32%</em></div></div>
+          </div>
+
+          <div className="career-analysis-grid">
+            <section className="career-data-card career-skills-card">
+              <div className="career-card-heading"><div><span className="career-card-icon"><Target /></span><span><strong>{copy.analysis}</strong><small>{copy.compare}</small></span></div><span className="career-gap-pill"><i />{copy.gap}</span></div>
+              <div className="career-skill-legend"><span><i className="legend-current" />{copy.current}</span><span><i className="legend-required" />{copy.required}</span><span className="legend-status"><i className="legend-strong" />{copy.strong}<i className="legend-developing" />{copy.developing}</span></div>
+              <div className="career-skill-rows">{skills.map((skill, index) => <div className="career-skill-row" key={copy.skills[index]}><div className="career-skill-label"><span>{copy.skills[index]}</span><strong>{skill.current}<small>%</small></strong></div><div className={`career-skill-track is-${skill.status}`} dir="ltr" role="img" aria-label={`${copy.skills[index]}: ${skill.current}% current, ${skill.target}% market requirement`}><span className="career-skill-fill" style={{ width: `${skill.current}%` }} /><i className="career-skill-target" style={{ left: `${skill.target}%` }} /></div></div>)}</div>
+            </section>
+            <section className="career-data-card career-market-card">
+              <div className="career-card-heading"><div><span className="career-card-icon market-icon"><TrendingUp /></span><span><strong>{copy.market}</strong><small>{copy.role}</small></span></div><span className="career-more-button" aria-hidden="true"><ArrowRight /></span></div>
+              <div className="market-index"><div><span>{copy.demandLabel}</span><strong>92<small>/100</small></strong></div><div className="market-index-meter" role="progressbar" aria-label={copy.demandLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={92}><i /></div><span className="market-index-trend"><TrendingUp />+32% {copy.demandUp}</span></div>
+              <div className="market-trends-title">{copy.trending}</div>
+              <div className="market-trends">{copy.trendSkills.map((skill, index) => <div className="market-trend-row" key={skill}><span className={`market-trend-rank rank-${index + 1}`}>0{index + 1}</span><span>{skill}</span><strong>+{[38, 24, 19][index]}%</strong><i style={{ width: `${[92, 68, 52][index]}%` }} /></div>)}</div>
+              <div className="market-source-note"><span><CircleCheck /></span>{ar ? "مبني على متطلبات أدوار حديثة" : "Based on current role requirements"}</div>
+            </section>
+          </div>
+
+          <div className="career-bottom-grid">
+            <section className="career-data-card career-roadmap-card">
+              <div className="career-card-heading"><div><span className="career-card-icon roadmap-icon"><GraduationCap /></span><span><strong>{copy.roadmap}</strong><small>{copy.roadmapSub}</small></span></div><span className="career-text-action" aria-hidden="true">{copy.viewRoadmap}<ArrowRight /></span></div>
+              <div className="career-roadmap-line" aria-label={copy.roadmapSub}>{copy.milestones.map((milestone, index) => <div className={`career-roadmap-step ${index < 3 ? "is-complete" : index === 3 ? "is-current" : "is-upcoming"}`} key={milestone}><span className="roadmap-node">{index < 3 ? <Check /> : index === 3 ? <Code2 /> : <span>{index + 1}</span>}</span><div><strong>{milestone}</strong><small>{index < 3 ? copy.done : index === 3 ? copy.inProgress : copy.next}</small></div></div>)}</div>
+            </section>
+            <section className="career-data-card career-growth-card">
+              <div className="career-card-heading"><div><span className="career-card-icon growth-icon"><TrendingUp /></span><span><strong>{copy.growth}</strong><small>{copy.growthSub}</small></span></div><div className="career-period-switch" role="group" aria-label={ar ? "الفترة الزمنية" : "Chart period"}><button type="button" aria-pressed={period === "30d"} onClick={() => setPeriod("30d")}>{copy.last30}</button><button type="button" aria-pressed={period === "90d"} onClick={() => setPeriod("90d")}>{copy.last90}</button></div></div>
+              <div className="career-growth-chart-wrap"><div className="career-growth-stat"><strong>{values[values.length - 1]}<small>%</small></strong><span><TrendingUp />+{period === "90d" ? "17" : "8"} {copy.up}</span></div><svg className="career-growth-chart" viewBox="0 0 290 110" role="img" aria-label={`${copy.growthSub}: ${values.join(", ")}%`}><defs><linearGradient id="career-growth-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#4f82f4" stopOpacity=".2" /><stop offset="100%" stopColor="#4f82f4" stopOpacity="0" /></linearGradient></defs><path className="career-chart-area" d={`M ${chartPoints.replaceAll(" ", " L ")} L 288,108 L 18,108 Z`} /><polyline className="career-chart-line" points={chartPoints} /><circle className="career-chart-dot" cx="288" cy={92 - (values[5] - 55) * 2} r="4" /></svg></div>
+              <div className="career-chart-months">{copy.chartMonths.map((month) => <span key={month}>{month}</span>)}</div>
+            </section>
+          </div>
+
+          <div className="career-gamification-strip"><div className="career-gamification-title"><span className="gamification-crown"><Crown /></span><span><strong>{copy.game}</strong><small>{copy.levelLabel}</small></span></div><div className="career-gamification-stat"><span className="gamification-medal"><Medal /></span><span>{copy.level}<strong>08</strong></span></div><div className="career-gamification-stat"><span className="gamification-xp"><Zap /></span><span>{copy.xp}<strong>2,450</strong></span></div><div className="career-gamification-stat"><span className="gamification-flame"><Flame /></span><span>{copy.streak}<strong>12 {copy.days}</strong></span></div><div className="career-gamification-rank"><Trophy /><strong>{copy.leaderboard}</strong><small>{ar ? "الترتيب الأسبوعي" : "weekly leaderboard"}</small></div></div>
+        </div>
+      </div>
+    </div>
   )
 }
 
