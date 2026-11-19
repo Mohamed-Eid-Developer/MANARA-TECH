@@ -41,18 +41,48 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    const sections = ["home", "how-it-works", "choose-path", "benefits", "journey-preview", "learn-by-playing", "progress-journey", "faq"]
+    const sections = ["home", "benefits", "how-it-works", "choose-path", "journey-preview", "progress-journey", "learn-by-playing", "faq"]
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null)
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-      const current = visible.filter((entry) => entry.boundingClientRect.top <= window.innerHeight * 0.45).at(-1) ?? visible[0]
-      if (current) setActiveSection(current.target.id)
-    }, { rootMargin: "-15% 0px -65% 0px", threshold: 0 })
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
+    const nav = document.querySelector<HTMLElement>(".public-nav")
+    let frame = 0
+
+    const updateActiveSection = () => {
+      frame = 0
+      if (!sections.length) return
+
+      const navBottom = nav?.getBoundingClientRect().bottom ?? 0
+      const trackingLine = Math.max(navBottom + 24, Math.min(window.innerHeight * 0.38, navBottom + 110))
+      const current = sections.findLast((section) => section.getBoundingClientRect().top <= trackingLine)
+        ?? sections.find((section) => section.getBoundingClientRect().bottom > navBottom)
+        ?? sections[0]
+
+      setActiveSection((active) => active === current.id ? active : current.id)
+    }
+
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateActiveSection)
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true })
+    window.addEventListener("resize", scheduleUpdate)
+    window.addEventListener("hashchange", scheduleUpdate)
+
+    const resizeObserver = new ResizeObserver(scheduleUpdate)
+    if (nav) resizeObserver.observe(nav)
+    const main = document.querySelector("main")
+    if (main) resizeObserver.observe(main)
+    sections.forEach((section) => resizeObserver.observe(section))
+
+    scheduleUpdate()
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate)
+      window.removeEventListener("resize", scheduleUpdate)
+      window.removeEventListener("hashchange", scheduleUpdate)
+      resizeObserver.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   const toggleLanguage = () => {
