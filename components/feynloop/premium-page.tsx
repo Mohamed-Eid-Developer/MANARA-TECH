@@ -150,6 +150,8 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
         setAuthMessage(t.authError)
         return
       }
+      const profileResponse = await fetch("/api/learning", { cache: "no-store" })
+      if (!profileResponse.ok) throw new Error("Account setup could not be completed.")
       setAuthMessage(t.authSuccess)
       await mutate()
     } catch {

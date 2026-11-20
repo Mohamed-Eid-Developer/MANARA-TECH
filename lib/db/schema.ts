@@ -44,6 +44,15 @@ export const portfolioProjects = pgTable("portfolio_projects", {
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.userId, table.projectId] })])
 
+export const careerAssessmentResults = pgTable("career_assessment_results", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull(),
+  role: text("role").notNull(),
+  level: text("level").notNull(),
+  result: jsonb("result").$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+})
+
 export const mentorMessages = pgTable("mentor_messages", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id").notNull(),

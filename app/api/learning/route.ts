@@ -71,6 +71,11 @@ export async function GET() {
       }, { headers: { "Cache-Control": "private, no-store" } })
     }
 
+    await Promise.all([
+      db.insert(userProfiles).values({ userId: user.id }).onConflictDoNothing(),
+      db.insert(subscriptions).values({ userId: user.id, plan: "free", status: "free" }).onConflictDoNothing(),
+    ])
+
     const [profileRows, bookmarks, progress, projects, subscription] = await Promise.all([
       db.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).limit(1),
       db.select({ resourceId: resourceBookmarks.resourceId }).from(resourceBookmarks).where(eq(resourceBookmarks.userId, user.id)),

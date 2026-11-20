@@ -1,4 +1,8 @@
 import { generateText, Output } from "ai"
+import { desc, eq } from "drizzle-orm"
+import { db } from "@/lib/db"
+import { careerAssessmentResults } from "@/lib/db/schema"
+import { getAuthenticatedUser } from "@/lib/auth/server"
 import { extractText, getDocumentProxy } from "unpdf"
 import { z } from "zod"
 import type {
@@ -113,6 +117,17 @@ const resourceLibrary: Record<string, { label: string; url: string }[]> = {
   ],
 }
 
+async function saveAssessmentForCurrentUser(role: string, level: string, result: CareerAssessmentResults) {
+  const user = await getAuthenticatedUser()
+  if (!user) return
+  await db.insert(careerAssessmentResults).values({
+    userId: user.id,
+    role,
+    level,
+    result: result as unknown as Record<string, unknown>,
+  })
+}
+
 function redactContactDetails(text: string) {
   return text
     .replace(/\b[\w.+-]+@[\w.-]+\.[A-Z]{2,}\b/gi, "[email omitted]")
@@ -200,6 +215,7 @@ async function evaluateAssessment(request: Request) {
   }
   if (mode === "prototype") {
     const results = evaluatePrototypeAssessment({ role, level, extractedSkills, roleEssentials, questions, answers })
+    await saveAssessmentForCurrentUser(role, level, results)
     return Response.json(results, { headers: { "Cache-Control": "no-store" } })
   }
 
@@ -268,7 +284,32 @@ async function evaluateAssessment(request: Request) {
     toolsToExplore: output.toolsToExplore,
     roadmap,
   }
+  await saveAssessmentForCurrentUser(role, level, results)
   return Response.json(results, { headers: { "Cache-Control": "no-store" } })
+}
+
+export async function GET() {
+  const user = await getAuthenticatedUser()
+  if (!user) {
+    return Response.json({ error: "Sign in to view saved career assessments." }, {
+      status: 401,
+      headers: { "Cache-Control": "private, no-store" },
+    })
+  }
+
+  try {
+    const results = await db.select({ id: careerAssessmentResults.id, role: careerAssessmentResults.role, level: careerAssessmentResults.level, result: careerAssessmentResults.result, createdAt: careerAssessmentResults.createdAt })
+      .from(careerAssessmentResults)
+      .where(eq(careerAssessmentResults.userId, user.id))
+      .orderBy(desc(careerAssessmentResults.createdAt))
+      .limit(20)
+    return Response.json({ results }, { headers: { "Cache-Control": "private, no-store" } })
+  } catch {
+    return Response.json({ error: "Saved assessments are temporarily unavailable." }, {
+      status: 503,
+      headers: { "Cache-Control": "private, no-store" },
+    })
+  }
 }
 
 export async function POST(request: Request) {
