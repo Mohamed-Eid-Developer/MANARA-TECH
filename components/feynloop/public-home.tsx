@@ -1,12 +1,15 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useState } from "react"
+import useSWR from "swr"
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpenCheck,
-  BrainCircuit, Check, Compass, Globe2, Menu,
+  BrainCircuit, Check, ChevronDown, Compass, Crown, Globe2, LogOut, Menu,
   SearchCheck, Sparkles, Target, X,
 } from "lucide-react"
+import { authClient } from "@/lib/auth/client"
 import type { Language, Section } from "./types"
 import { HowItWorksSection } from "./how-it-works-section"
 import { LandingExperience } from "./landing-experience"
@@ -35,11 +38,27 @@ const copy = {
 
 const benefitIcons = [Compass, Globe2, BookOpenCheck, BrainCircuit, SearchCheck, Sparkles]
 
+type HeaderAccount = { authenticated: boolean; user: { name: string; email: string } | null }
+
+const fetchHeaderAccount = async (url: string): Promise<HeaderAccount> => {
+  const response = await fetch(url, { cache: "no-store" })
+  if (!response.ok) throw new Error("Account unavailable")
+  return response.json()
+}
+
 export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: Language; onLanguageChange: () => void; onStartJourney: (journey: Journey) => void }) {
   const ar = lang === "ar"
   const t = copy[lang]
   const [activeSection, setActiveSection] = useState("home")
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { data: account, mutate: refreshAccount } = useSWR<HeaderAccount>("/api/learning", fetchHeaderAccount, { revalidateOnFocus: true, shouldRetryOnError: false })
+  const accountName = account?.user?.name || account?.user?.email || "FeynLoop learner"
+  const accountInitials = accountName.split(/[\\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")
+
+  const handleHeaderSignOut = async () => {
+    await authClient.signOut()
+    await refreshAccount()
+  }
 
   useEffect(() => {
     const sections = ["home", "how-it-works", "benefits", "your-learning-journey", "choose-path", "journey-preview", "progress-journey", "learn-by-playing", "faq"]
@@ -105,14 +124,31 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
         <button className="public-mobile-toggle" type="button" aria-label={mobileMenuOpen ? t.navClose : t.navOpen} aria-expanded={mobileMenuOpen} aria-controls="public-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         <nav id="public-navigation" className={`public-nav-links ${mobileMenuOpen ? "is-open" : ""}`} aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
           <a className={activeSection === "home" ? "is-active" : ""} aria-current={activeSection === "home" ? "location" : undefined} href="#home" onClick={() => setMobileMenuOpen(false)}>{t.navHome}</a>
-          <a className="public-premium-nav-link" href="/premium" onClick={() => setMobileMenuOpen(false)}>{ar ? "بريميوم" : "Premium"}</a>
           <a className={activeSection === "how-it-works" ? "is-active" : ""} aria-current={activeSection === "how-it-works" ? "location" : undefined} href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>{t.navHow}</a>
           <a className={activeSection === "benefits" ? "is-active" : ""} aria-current={activeSection === "benefits" ? "location" : undefined} href="#benefits" onClick={() => setMobileMenuOpen(false)}>{t.navAbout}</a>
           <a className={activeSection === "your-learning-journey" ? "is-active" : ""} aria-current={activeSection === "your-learning-journey" ? "location" : undefined} href="#your-learning-journey" onClick={() => setMobileMenuOpen(false)}>{t.navJourney}</a>
           <a className={activeSection === "journey-preview" ? "is-active" : ""} aria-current={activeSection === "journey-preview" ? "location" : undefined} href="#journey-preview" onClick={() => setMobileMenuOpen(false)}>{t.navPlatform}</a>
           <a className={activeSection === "faq" ? "is-active" : ""} aria-current={activeSection === "faq" ? "location" : undefined} href="#faq" onClick={() => setMobileMenuOpen(false)}>{t.navFaq}</a>
         </nav>
-        <div className="public-nav-actions"><button className="public-language" onClick={toggleLanguage} aria-label={t.language}><Globe2 size={16} /><span>{t.languageLabel}</span></button></div>
+        <div className="public-nav-actions">
+          {account?.authenticated ? (
+            <details className="public-account-menu">
+              <summary className="public-account-trigger" aria-label={ar ? "قائمة الحساب" : "Account menu"}><span className="public-account-avatar">{accountInitials}</span><span className="public-account-name">{accountName}</span><ChevronDown size={13} /></summary>
+              <div className="public-account-dropdown">
+                <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>{ar ? "الملف الشخصي" : "Profile"}</Link>
+                <a href="#your-learning-journey" onClick={() => setMobileMenuOpen(false)}>{t.navJourney}</a>
+                <button type="button" onClick={() => void handleHeaderSignOut()}><LogOut size={14} />{ar ? "تسجيل الخروج" : "Log out"}</button>
+              </div>
+            </details>
+          ) : (
+            <div className="public-auth-actions">
+              <Link href="/login" className="public-login-link">{ar ? "تسجيل الدخول" : "Log in"}</Link>
+              <Link href="/sign-up" className="public-signup-link">{ar ? "إنشاء حساب" : "Sign up"}</Link>
+            </div>
+          )}
+          <Link href="/premium" className="public-premium-button"><Crown size={14} aria-hidden="true" /><span>{ar ? "بريميوم" : "Premium"}</span></Link>
+          <button className="public-language" onClick={toggleLanguage} aria-label={t.language}><Globe2 size={16} /><span>{t.languageLabel}</span></button>
+        </div>
       </header>
 
       <main>
