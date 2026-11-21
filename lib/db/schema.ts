@@ -53,6 +53,15 @@ export const careerAssessmentResults = pgTable("career_assessment_results", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 })
 
+export const careerJourneys = pgTable("career_journeys", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull(),
+  role: text("role").notNull(),
+  selectedAt: timestamp("selected_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  endedAt: timestamp("ended_at", { withTimezone: true, mode: "date" }),
+  source: text("source").notNull().default("discovery"),
+})
+
 export const mentorMessages = pgTable("mentor_messages", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id").notNull(),

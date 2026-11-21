@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useEffect, useState } from "react"
-import useSWR from "swr"
+import useSWR, { mutate } from "swr"
 import {
   ArrowLeft, ArrowRight, Award, BarChart3, BookOpen, BrainCircuit, BriefcaseBusiness,
   ChevronRight, CircleUserRound, Code2, Flame, Globe2, LayoutDashboard, Library,
@@ -187,7 +187,7 @@ export default function AppShell() {
 
       <div className="app-main">
         <header className="topbar"><button className="mobile-menu icon-button" aria-label={t.menu} onClick={() => setMobileNavOpen(true)}><Menu size={20} /></button><div className="breadcrumbs"><button className="back-button" onClick={goBack}><ArrowLeft size={15} />{sectionHistory.length ? t.back : (ar ? "العودة لاختيار المسار" : "Back to Choose Your Path")}</button><span className="breadcrumb-current">{currentLabel}</span></div><div className="topbar-actions"><span className="topbar-streak"><Flame size={15} />{displayStreak}</span><button className="language-switch" onClick={() => setLang(ar ? "en" : "ar")} aria-label={t.languageLabel}><Globe2 size={16} /><span>{t.switchLanguage}</span></button><button className="topbar-avatar" onClick={() => navigate("profile")} aria-label={t.profile}><span>{ar ? "عأ" : "SA"}</span></button></div></header>
-        <main className="page-content"><div hidden={active !== "discover"}><DiscoverView lang={lang} onChallenge={openChallenge} onChooseCareer={(nextCareer) => { void fetch("/api/learning", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save-profile", careerGoal: nextCareer }) }); navigate("roadmap") }} /></div><div hidden={active === "discover"}>{renderActiveSection()}</div></main>
+        <main className="page-content"><div hidden={active !== "discover"}><DiscoverView lang={lang} onChooseCareer={async (nextCareer) => { const response = await fetch("/api/career-journeys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: nextCareer }) }); const result = await response.json().catch(() => null); if (!response.ok) throw new Error(response.status === 401 ? (ar ? "سجّل الدخول لحفظ مسارك المهني." : "Sign in to save your career path.") : (ar ? "تعذر حفظ المسار. حاول مرة أخرى." : result?.error ?? "We couldn’t save your career path. Please try again.")); await mutate("/api/learning"); await mutate("/api/career-journeys"); navigate("roadmap") }} /></div><div hidden={active === "discover"}>{renderActiveSection()}</div></main>
         <footer className="app-footer"><span>© 2025 FeynLoop</span><span>{ar ? "تعلّم على مهل. تقدّم بثبات." : "Learn at your pace. Grow with purpose."}</span></footer>
       </div>
 
