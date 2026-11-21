@@ -6,7 +6,7 @@ import useSWR from "swr"
 import {
   ArrowUpRight, Bookmark, BookOpen, BriefcaseBusiness, Check, CircleAlert,
   ExternalLink, GraduationCap, LoaderCircle, LockKeyhole, MessageCircle,
-  Plus, Save, Sparkles, Trash2,
+  Plus, Save, Sparkles, Trash2, PlayCircle,
 } from "lucide-react"
 import type { CareerRole, LearningResource } from "@/lib/learning/resources"
 import { CAREER_ROLES, LEARNING_RESOURCES } from "@/lib/learning/resources"
@@ -157,6 +157,70 @@ export function LearningWorkspaceView({ section, lang }: { section: LearningSect
   )
 }
 
+type CuratedLink = { title: string; provider: string; url: string; duration: string }
+const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium: CuratedLink[] }> = {
+  "Data Engineer": {
+    free: [
+      { title: "Python Ultimate Course", provider: "Data With Baraa · YouTube", url: "https://www.youtube.com/@DataWithBaraa/playlists", duration: "Beginner · 13-hour course" },
+      { title: "SQL Tutorial for Beginners", provider: "Alex The Analyst · YouTube", url: "https://www.youtube.com/@AlexTheAnalyst/playlists", duration: "Beginner · playlist" },
+      { title: "Apache Airflow tutorials", provider: "Astronomer · YouTube", url: "https://www.youtube.com/@astronomerio/playlists", duration: "Intermediate · tutorials" },
+    ],
+    premium: [
+      { title: "Python for Everybody Specialization", provider: "University of Michigan · Coursera", url: "https://www.coursera.org/specializations/python", duration: "Beginner · 5-course series" },
+      { title: "IBM Data Engineering Professional Certificate", provider: "IBM · Coursera", url: "https://www.coursera.org/professional-certificates/ibm-data-engineer", duration: "Beginner · 16-course series" },
+      { title: "Data Engineering with Apache Airflow", provider: "DataCamp", url: "https://www.datacamp.com/courses/introduction-to-apache-airflow-in-python", duration: "Intermediate · self-paced" },
+    ],
+  },
+  "Data Analyst": {
+    free: [
+      { title: "SQL tutorials and projects", provider: "Alex The Analyst · YouTube", url: "https://www.youtube.com/@AlexTheAnalyst/playlists", duration: "Beginner · playlist" },
+      { title: "Pandas tutorials", provider: "Corey Schafer · YouTube", url: "https://www.youtube.com/@coreyms/playlists", duration: "Beginner · playlist" },
+      { title: "Tableau training", provider: "Tableau · YouTube", url: "https://www.youtube.com/@tableau/playlists", duration: "Intermediate · playlist" },
+    ],
+    premium: [
+      { title: "Google Data Analytics Professional Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-data-analytics", duration: "Beginner · 8-course series" },
+      { title: "Data Analyst in Python", provider: "DataCamp", url: "https://www.datacamp.com/tracks/data-analyst-in-python", duration: "Beginner · career track" },
+      { title: "Tableau Fundamentals", provider: "Coursera", url: "https://www.coursera.org/learn/data-visualization-tableau", duration: "Intermediate · project-based" },
+    ],
+  },
+  "Backend Developer": {
+    free: [
+      { title: "Node.js tutorials", provider: "Node.js · YouTube", url: "https://www.youtube.com/@nodejs/playlists", duration: "Beginner · playlist" },
+      { title: "HTTP and web fundamentals", provider: "Traversy Media · YouTube", url: "https://www.youtube.com/@TraversyMedia/playlists", duration: "Beginner · playlist" },
+      { title: "Docker tutorials", provider: "Docker · YouTube", url: "https://www.youtube.com/@Docker/playlists", duration: "Intermediate · playlist" },
+    ],
+    premium: [
+      { title: "The Complete Node.js Developer Course", provider: "Andrew Mead · Udemy", url: "https://www.udemy.com/course/the-complete-nodejs-developer-course-2/", duration: "Beginner to advanced · project-based" },
+      { title: "Server-side Development with NodeJS", provider: "The Hong Kong University of Science and Technology · Coursera", url: "https://www.coursera.org/learn/server-side-nodejs", duration: "Intermediate · project-based" },
+      { title: "Docker and Kubernetes: The Complete Guide", provider: "Stephen Grider · Udemy", url: "https://www.udemy.com/course/docker-and-kubernetes-the-complete-guide/", duration: "Intermediate · hands-on" },
+    ],
+  },
+  "AI / ML Engineer": {
+    free: [
+      { title: "Python Ultimate Course", provider: "Data With Baraa · YouTube", url: "https://www.youtube.com/@DataWithBaraa/playlists", duration: "Beginner · 13-hour course" },
+      { title: "Machine learning tutorials", provider: "StatQuest · YouTube", url: "https://www.youtube.com/@statquest/playlists", duration: "Beginner · playlist" },
+      { title: "Hugging Face course lessons", provider: "Hugging Face · YouTube", url: "https://www.youtube.com/@huggingface/playlists", duration: "Advanced · playlist" },
+    ],
+    premium: [
+      { title: "Python for Everybody Specialization", provider: "University of Michigan · Coursera", url: "https://www.coursera.org/specializations/python", duration: "Beginner · 5-course series" },
+      { title: "Machine Learning Specialization", provider: "DeepLearning.AI & Stanford · Coursera", url: "https://www.coursera.org/specializations/machine-learning-introduction", duration: "Beginner · 3-course series" },
+      { title: "Deep Learning Specialization", provider: "DeepLearning.AI · Coursera", url: "https://www.coursera.org/specializations/deep-learning", duration: "Intermediate · 5-course series" },
+    ],
+  },
+  "Cybersecurity Analyst": {
+    free: [
+      { title: "Web security academy lessons", provider: "PortSwigger · YouTube", url: "https://www.youtube.com/@PortSwiggerTV/playlists", duration: "Beginner · playlist" },
+      { title: "Web security labs and walkthroughs", provider: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security", duration: "Beginner to advanced · free labs" },
+      { title: "Cybersecurity fundamentals", provider: "Professor Messer · YouTube", url: "https://www.youtube.com/@professormesser/playlists", duration: "Beginner · playlist" },
+    ],
+    premium: [
+      { title: "Google Cybersecurity Professional Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-cybersecurity", duration: "Beginner · 8-course series" },
+      { title: "CompTIA Security+ (SY0-701) Complete Course", provider: "Jason Dion · Udemy", url: "https://www.udemy.com/course/securityplus/", duration: "Beginner · exam preparation" },
+      { title: "IBM Cybersecurity Analyst Professional Certificate", provider: "IBM · Coursera", url: "https://www.coursera.org/professional-certificates/ibm-cybersecurity-analyst", duration: "Beginner · 8-course series" },
+    ],
+  },
+}
+
 function RoadmapPanel({ data, lang, onSave, busy }: {
   data: LearningPayload | undefined
   lang: Language
@@ -184,6 +248,16 @@ function RoadmapPanel({ data, lang, onSave, busy }: {
         return <li className={`career-roadmap-step ${progress?.status === "completed" ? "is-complete" : ""}`} key={resource.id}>
           <span className="career-roadmap-number">{progress?.status === "completed" ? <Check size={15} /> : index + 1}</span>
           <div className="career-roadmap-step-copy"><span className="learning-provider">{ar ? `الخطوة ${index + 1}` : `STEP ${index + 1}`} · {resource.minutes} {t.minutes}</span><h3>{resource.title[lang]}</h3><p>{resource.description[lang]}</p><div className="portfolio-tech-list"><span>{resource.provider}</span><span className={`learning-plan-tag ${resource.premium ? "premium" : "free"}`}>{resource.premium ? t.premium : t.free}</span></div></div>
+          <div className="career-roadmap-curated" aria-label={ar ? "موارد تعلّم موصى بها" : "Recommended learning resources"}>
+            {(["free", "premium"] as const).map((kind) => {
+              const item = roadmapRecommendations[goal][kind][index % roadmapRecommendations[goal][kind].length]
+              return <article className={`career-learning-card ${kind}`} key={kind}>
+                <div className="career-learning-card-heading"><span>{kind === "free" ? <PlayCircle aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}{ar ? (kind === "free" ? "تعلّم مجاني" : "تعلّم بريميوم / مدفوع") : (kind === "free" ? "Free learning" : "Premium / paid")}</span><small>{item.duration}</small></div>
+                <strong>{item.title}</strong><span className="career-learning-provider">{item.provider}</span>
+                <a href={item.url} target="_blank" rel="noopener noreferrer">{ar ? "افتح المورد" : "Open resource"}<ExternalLink aria-hidden="true" /></a>
+              </article>
+            })}
+          </div>
           <div className="career-roadmap-step-actions">
             {locked || trackingLimitReached ? <Link className="button button-outline" href="/premium">{locked ? t.unlock : t.premiumUpsell}<LockKeyhole size={14} /></Link> : <a className="button button-secondary" href={resource.url} target="_blank" rel="noopener noreferrer">{t.open}<ExternalLink size={14} /></a>}
             {data?.authenticated && !locked && !trackingLimitReached && progress?.status !== "completed" && <button className="learning-complete-button" type="button" disabled={busy} onClick={() => void onSave({ action: "progress", resourceId: resource.id, status: "completed", percentComplete: 100 }, t.allComplete)}>{t.markDone}<Check size={14} /></button>}

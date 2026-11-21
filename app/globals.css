@@ -1958,6 +1958,24 @@ html { scroll-behavior: smooth; }
   .app-sidebar { overflow-y: auto; }
   .sidebar-spacer { min-height: 0; }
 }
+.career-roadmap-curated { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding-inline-start: 44px; }
+.career-learning-card { display: flex; min-width: 0; flex-direction: column; gap: 6px; padding: 11px 12px; border: 1px solid #e8edf5; border-radius: 12px; background: #fbfcff; transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease; }
+.career-learning-card:hover { transform: translateY(-2px); border-color: #cad7ed; box-shadow: 0 7px 18px rgb(33 51 85 / 7%); }
+.career-learning-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.career-learning-card-heading > span { display: inline-flex; align-items: center; gap: 5px; color: #566b93; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+.career-learning-card.free .career-learning-card-heading > span svg { color: #dc3c36; }
+.career-learning-card.premium .career-learning-card-heading > span svg { color: #9a75d0; }
+.career-learning-card-heading svg, .career-learning-card > a svg { width: 13px; height: 13px; }
+.career-learning-card-heading small { color: #929daf; font-size: 8px; text-align: end; }
+.career-learning-card > strong { color: #34435e; font-size: 10px; line-height: 1.45; }
+.career-learning-provider { color: #8793a6; font-size: 8px; line-height: 1.45; }
+.career-learning-card > a { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin-top: auto; color: #5378c5; font-size: 9px; font-weight: 650; text-decoration: none; }
+.career-learning-card > a:hover { text-decoration: underline; }
+@media (max-width: 620px) {
+  .career-roadmap-curated { grid-template-columns: 1fr; padding-inline-start: 44px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .learning-spinner { animation: none; }
+  .career-learning-card { transition: none; }
+  .career-learning-card:hover { transform: none; }
 }
