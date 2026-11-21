@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
@@ -84,7 +85,7 @@ export function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   return (
     <main className="auth-page" lang={language} dir={ar ? "rtl" : "ltr"}>
       <header className="auth-page-header">
-        <Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><i /><i /><i /></span><span>feyn<span>loop</span></span></Link>
+        <Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><Image src="/icon-light-32x32.png" alt="" width={32} height={32} /></span><span>feyn<span>loop</span></span></Link>
         <button className="public-language" type="button" onClick={() => setLanguage(ar ? "en" : "ar")}><span>{ar ? "English" : "العربية"}</span></button>
       </header>
       <section className="auth-card" aria-labelledby="auth-title">

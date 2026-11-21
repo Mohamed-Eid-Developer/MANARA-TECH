@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -24,7 +25,7 @@ export function ProfilePage({ name, email }: { name: string; email: string }) {
 
   return (
     <main className="auth-page">
-      <header className="auth-page-header"><Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><i /><i /><i /></span><span>feyn<span>loop</span></span></Link></header>
+      <header className="auth-page-header"><Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><Image src="/icon-light-32x32.png" alt="" width={32} height={32} /></span><span>feyn<span>loop</span></span></Link></header>
       <section className="auth-card profile-card" aria-labelledby="profile-title">
         <Link href="/" className="auth-back"><ArrowLeft size={15} />Back to FeynLoop</Link>
         <span className="profile-avatar"><UserRound size={25} /><span>{initials}</span></span>
