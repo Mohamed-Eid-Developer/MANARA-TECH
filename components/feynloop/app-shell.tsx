@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useState } from "react"
 import useSWR from "swr"
 import {
@@ -165,7 +166,7 @@ export default function AppShell() {
       <div hidden={!appEntered}>
     <div className="app-shell" dir={ar ? "rtl" : "ltr"} lang={lang}>
       <aside className={`app-sidebar ${mobileNavOpen ? "sidebar-open" : ""}`}>
-        <div className="brand-lockup"><span className="brand-mark" aria-hidden="true"><span /><span /></span><span className="brand-name">feyn<span>loop</span></span><button className="mobile-close icon-button" aria-label={t.closeMenu} onClick={() => setMobileNavOpen(false)}><X size={17} /></button></div>
+        <div className="brand-lockup"><span className="brand-mark" aria-hidden="true"><Image src="/feynloop-infinity.svg" alt="" width={36} height={18} /></span><span className="brand-name">FeynLoop</span><button className="mobile-close icon-button" aria-label={t.closeMenu} onClick={() => setMobileNavOpen(false)}><X size={17} /></button></div>
         <div className="sidebar-user"><span className="user-avatar">{avatarLabel}</span><span><strong>{displayName}</strong><small>{displayMember}</small></span><ChevronRight className="user-chevron" size={15} /></div>
         <nav className="side-navigation" aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
           <p className="nav-group-label">{t.workspace}</p>

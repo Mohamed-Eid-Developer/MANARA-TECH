@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { ArrowLeft, Eye, EyeOff, KeyRound, LoaderCircle, Mail, ShieldCheck } from "lucide-react"
 import { authClient } from "@/lib/auth/client"
+import { getAuthErrorMessage } from "@/lib/auth/error-messages"
 
 type AuthMode = "login" | "signup" | "forgot"
 
@@ -15,14 +16,14 @@ const labels = {
     loginIntro: "Sign in to continue your learning journey.", signupIntro: "Create an account to save your progress and build your career plan.", forgotIntro: "We’ll email you a one-time code to securely reset your password.",
     name: "Full name", email: "Email address", password: "Password", confirm: "One-time code", submitLogin: "Sign in", submitSignup: "Create account", sendCode: "Send reset code", reset: "Reset password",
     forgotLink: "Forgot password?", noAccount: "New to FeynLoop? Create an account", hasAccount: "Already have an account? Sign in", showPassword: "Show password", hidePassword: "Hide password", passwordHint: "Use at least 8 characters.", codeHint: "Enter the code sent to your email and choose a new password.",
-    genericError: "We couldn’t complete that request. Check your details and try again.", resetSent: "If an account matches that email, a reset code is on its way.", resetDone: "Your password has been updated. You can now sign in.",
+    resetSent: "If an account matches that email, a reset code is on its way.", resetDone: "Your password has been updated. You can now sign in.",
   },
   ar: {
     back: "العودة إلى فين لوب", login: "مرحباً بعودتك", signup: "أنشئ حسابك", forgot: "إعادة تعيين كلمة المرور",
     loginIntro: "سجّل الدخول لمتابعة رحلتك التعليمية.", signupIntro: "أنشئ حساباً لحفظ تقدمك وبناء خطتك المهنية.", forgotIntro: "سنرسل رمزاً لمرة واحدة إلى بريدك لإعادة تعيين كلمة المرور بأمان.",
     name: "الاسم الكامل", email: "البريد الإلكتروني", password: "كلمة المرور", confirm: "رمز لمرة واحدة", submitLogin: "تسجيل الدخول", submitSignup: "إنشاء حساب", sendCode: "إرسال رمز الاستعادة", reset: "إعادة تعيين كلمة المرور",
     forgotLink: "هل نسيت كلمة المرور؟", noAccount: "جديد في فين لوب؟ أنشئ حساباً", hasAccount: "لديك حساب بالفعل؟ سجّل الدخول", showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور", passwordHint: "استخدم ٨ أحرف على الأقل.", codeHint: "أدخل الرمز المرسل إلى بريدك واختر كلمة مرور جديدة.",
-    genericError: "تعذّر إكمال الطلب. راجع البيانات وحاول مجدداً.", resetSent: "إذا كان البريد مرتبطاً بحساب، فسيصلك رمز إعادة التعيين.", resetDone: "تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.",
+    resetSent: "إذا كان البريد مرتبطاً بحساب، فسيصلك رمز إعادة التعيين.", resetDone: "تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.",
   },
 } as const
 
@@ -70,13 +71,16 @@ export function AuthPage({ initialMode }: { initialMode: AuthMode }) {
       const result = mode === "login"
         ? await authClient.signIn.email({ email, password })
         : await authClient.signUp.email({ name, email, password })
-      if (result.error) throw new Error("auth")
+      if (result.error) {
+        setMessage(getAuthErrorMessage(result.error, language, mode))
+        return
+      }
       const profileResponse = await fetch("/api/learning", { cache: "no-store" })
-      if (!profileResponse.ok) throw new Error("auth")
+      if (!profileResponse.ok) throw new Error("profile_setup_failed")
       router.push("/")
       router.refresh()
-    } catch {
-      setMessage(t.genericError)
+    } catch (error) {
+      setMessage(getAuthErrorMessage(error, language, mode))
     } finally {
       setBusy(false)
     }
@@ -85,7 +89,7 @@ export function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   return (
     <main className="auth-page" lang={language} dir={ar ? "rtl" : "ltr"}>
       <header className="auth-page-header">
-        <Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><Image src="/icon-light-32x32.png" alt="" width={32} height={32} /></span><span>feyn<span>loop</span></span></Link>
+        <Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><Image src="/feynloop-infinity.svg" alt="" width={44} height={22} /></span><span>FeynLoop</span></Link>
         <button className="public-language" type="button" onClick={() => setLanguage(ar ? "en" : "ar")}><span>{ar ? "English" : "العربية"}</span></button>
       </header>
       <section className="auth-card" aria-labelledby="auth-title">

@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useState, type FormEvent, type KeyboardEvent } from "react"
 import useSWR from "swr"
@@ -8,6 +9,7 @@ import {
   CreditCard, LoaderCircle, LockKeyhole, LogOut, Sparkles,
 } from "lucide-react"
 import { authClient } from "@/lib/auth/client"
+import { getAuthErrorMessage } from "@/lib/auth/error-messages"
 import {
   cancelPremiumAtPeriodEnd, changePremiumPlan, createPremiumPortalSession,
   startPremiumCheckout,
@@ -54,7 +56,7 @@ const copy = {
     trustTitle: "Simple, secure billing", trustText: "Checkout is hosted by Stripe. Plan changes and cancellations are only reflected after Stripe confirms them.",
     accountTitle: "Your membership", free: "Free plan", active: "Premium active", pending: "Payment confirmation pending", pastDue: "Payment needs attention", fixPayment: "Fix payment", canceled: "Membership ended", canceledAt: "Cancellation scheduled",
     renews: "Current period ends", account: "Signed in as", manage: "Manage billing", cancel: "Cancel at period end", signOut: "Sign out",
-    authTitle: "Sign in to manage Premium", authIntro: "Your subscription is tied to your FeynLoop account.", signIn: "Sign in", createAccount: "Create account", name: "Name", email: "Email", password: "Password", passwordHint: "Use at least 8 characters.", submitSignIn: "Sign in", submitSignUp: "Create account", switchToSignUp: "New to FeynLoop? Create an account", switchToSignIn: "Already have an account? Sign in", authError: "We couldn’t verify those details. Check your email and password, then try again.", authSuccess: "Account verified.", loading: "Checking your account…",
+    authTitle: "Sign in to manage Premium", authIntro: "Your subscription is tied to your FeynLoop account.", signIn: "Sign in", createAccount: "Create account", name: "Name", email: "Email", password: "Password", passwordHint: "Use at least 8 characters.", submitSignIn: "Sign in", submitSignUp: "Create account", switchToSignUp: "New to FeynLoop? Create an account", switchToSignIn: "Already have an account? Sign in", authSuccess: "Account verified.", loading: "Checking your account…",
     actionError: "The billing action could not be completed.", portalError: "The Stripe billing portal is not configured yet.", noStatus: "Billing status is temporarily unavailable. Please try again.",
     returned: "You’ve returned from checkout. Premium will unlock only after Stripe verifies the subscription.", cancelledCheckout: "Checkout was cancelled. No subscription was created.",
     footer: "One membership. Three billing schedules. No access is granted from a browser redirect alone.",
@@ -72,7 +74,7 @@ const copy = {
     trustTitle: "فوترة آمنة وواضحة", trustText: "تتم عملية الدفع عبر Stripe. لا يظهر تغيير الخطة أو الإلغاء إلا بعد تأكيد Stripe.",
     accountTitle: "عضويتك", free: "الخطة المجانية", active: "بريميوم مفعّلة", pending: "بانتظار تأكيد الدفع", pastDue: "تحتاج الدفعة إلى متابعة", fixPayment: "معالجة الدفع", canceled: "انتهت العضوية", canceledAt: "تم جدولة الإلغاء",
     renews: "نهاية الفترة الحالية", account: "مسجل الدخول باسم", manage: "إدارة الفوترة", cancel: "إلغاء عند نهاية الفترة", signOut: "تسجيل الخروج",
-    authTitle: "سجّل الدخول لإدارة بريميوم", authIntro: "يرتبط اشتراكك بحسابك في فين لوب.", signIn: "تسجيل الدخول", createAccount: "إنشاء حساب", name: "الاسم", email: "البريد الإلكتروني", password: "كلمة المرور", passwordHint: "استخدم ٨ أحرف على الأقل.", submitSignIn: "تسجيل الدخول", submitSignUp: "إنشاء حساب", switchToSignUp: "جديد في فين لوب؟ أنشئ حساباً", switchToSignIn: "لديك حساب بالفعل؟ سجّل الدخول", authError: "تعذّر التحقق من البيانات. راجع البريد الإلكتروني وكلمة المرور ثم حاول مجدداً.", authSuccess: "تم التحقق من الحساب.", loading: "جارٍ التحقق من حسابك…",
+    authTitle: "سجّل الدخول لإدارة بريميوم", authIntro: "يرتبط اشتراكك بحسابك في فين لوب.", signIn: "تسجيل الدخول", createAccount: "إنشاء حساب", name: "الاسم", email: "البريد الإلكتروني", password: "كلمة المرور", passwordHint: "استخدم ٨ أحرف على الأقل.", submitSignIn: "تسجيل الدخول", submitSignUp: "إنشاء حساب", switchToSignUp: "جديد في فين لوب؟ أنشئ حساباً", switchToSignIn: "لديك حساب بالفعل؟ سجّل الدخول", authSuccess: "تم التحقق من الحساب.", loading: "جارٍ التحقق من حسابك…",
     actionError: "تعذّر إكمال إجراء الفوترة.", portalError: "لم يتم إعداد بوابة فوترة Stripe بعد.", noStatus: "حالة الفوترة غير متاحة مؤقتاً. حاول مجدداً.",
     returned: "عدت من صفحة الدفع. لن تُفعّل بريميوم إلا بعد تحقق Stripe من الاشتراك.", cancelledCheckout: "أُلغيت عملية الدفع ولم يُنشأ اشتراك.",
     footer: "عضوية واحدة، وثلاث دوريات دفع. لا تُفعّل العضوية اعتماداً على إعادة التوجيه وحدها.",
@@ -147,15 +149,15 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
         ? await authClient.signIn.email({ email, password })
         : await authClient.signUp.email({ name, email, password })
       if (result.error) {
-        setAuthMessage(t.authError)
+        setAuthMessage(getAuthErrorMessage(result.error, language, authMode === "sign-in" ? "login" : "signup"))
         return
       }
       const profileResponse = await fetch("/api/learning", { cache: "no-store" })
-      if (!profileResponse.ok) throw new Error("Account setup could not be completed.")
+      if (!profileResponse.ok) throw new Error("profile_setup_failed")
       setAuthMessage(t.authSuccess)
       await mutate()
-    } catch {
-      setAuthMessage(t.authError)
+    } catch (error) {
+      setAuthMessage(getAuthErrorMessage(error, language, authMode === "sign-in" ? "login" : "signup"))
     } finally {
       setAuthBusy(false)
     }
@@ -259,8 +261,8 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
     <main className="premium-page" lang={language} dir={ar ? "rtl" : "ltr"}>
       <header className="premium-header">
         <Link href="/" className="premium-brand" aria-label="FeynLoop home">
-          <span className="brand-mark" aria-hidden="true"><span /><span /></span>
-          <span className="brand-name">feyn<span>loop</span></span>
+          <span className="brand-mark" aria-hidden="true"><Image src="/feynloop-infinity.svg" alt="" width={38} height={19} /></span>
+          <span className="brand-name">FeynLoop</span>
         </Link>
         <div className="premium-header-actions">
           <button className="premium-language" onClick={() => setLanguage(ar ? "en" : "ar")} aria-label={ar ? "Switch language to English" : "التبديل إلى العربية"}>

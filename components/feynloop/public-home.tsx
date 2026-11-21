@@ -120,7 +120,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
   return (
     <div className="public-home" dir={ar ? "rtl" : "ltr"} lang={lang}>
       <header className="public-nav">
-        <a href="#home" className="public-brand" aria-label="FeynLoop home" onClick={() => setMobileMenuOpen(false)}><span className="public-brand-mark" aria-hidden="true"><Image src="/icon-light-32x32.png" alt="" width={32} height={32} /></span><span>feyn<span>loop</span></span></a>
+        <a href="#home" className="public-brand" aria-label="FeynLoop home" onClick={() => setMobileMenuOpen(false)}><span className="public-brand-mark" aria-hidden="true"><Image src="/feynloop-infinity.svg" alt="" width={44} height={22} /></span><span>FeynLoop</span></a>
         <button className="public-mobile-toggle" type="button" aria-label={mobileMenuOpen ? t.navClose : t.navOpen} aria-expanded={mobileMenuOpen} aria-controls="public-navigation" onClick={() => setMobileMenuOpen((open) => !open)}>{mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         <nav id="public-navigation" className={`public-nav-links ${mobileMenuOpen ? "is-open" : ""}`} aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
           <a className={activeSection === "home" ? "is-active" : ""} aria-current={activeSection === "home" ? "location" : undefined} href="#home" onClick={() => setMobileMenuOpen(false)}>{t.navHome}</a>
@@ -191,7 +191,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
         <LandingExperience lang={lang} />
       </main>
 
-      <footer className="public-footer"><a href="#home" className="public-brand"><span className="public-brand-mark" aria-hidden="true"><Image src="/icon-light-32x32.png" alt="" width={32} height={32} /></span><span>feyn<span>loop</span></span></a><span>© 2025 FeynLoop</span><a href="#home" className="footer-back-top">{ar ? "العودة إلى الأعلى" : "Back to top"}<ArrowUpRight size={14} /></a></footer>
+      <footer className="public-footer"><a href="#home" className="public-brand"><span className="public-brand-mark" aria-hidden="true"><Image src="/feynloop-infinity.svg" alt="" width={44} height={22} /></span><span>FeynLoop</span></a><span>© 2025 FeynLoop</span><a href="#home" className="footer-back-top">{ar ? "العودة إلى الأعلى" : "Back to top"}<ArrowUpRight size={14} /></a></footer>
     </div>
   )
 }

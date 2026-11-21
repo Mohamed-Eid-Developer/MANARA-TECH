@@ -94,7 +94,12 @@ export async function GET() {
       projects,
       limits: freeLimits,
     }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
+  } catch (error) {
+    const code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined
+    console.error("[api/learning] Workspace load failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      code: typeof code === "string" ? code : "unknown",
+    })
     return NextResponse.json({ error: "Your learning workspace is temporarily unavailable." }, {
       status: 503,
       headers: { "Cache-Control": "private, no-store" },

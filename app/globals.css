@@ -188,12 +188,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .app-shell { display: flex; min-height: 100vh; background: var(--fl-canvas); color: var(--fl-ink); font-size: 14px; }
 .app-sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 30; display: flex; width: 246px; flex-direction: column; padding: 23px 15px 15px; border-inline-end: 1px solid var(--fl-line); background: #fff; }
 .brand-lockup { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 8px; }
-.brand-mark { position: relative; display: inline-flex; width: 29px; height: 29px; align-items: center; justify-content: center; gap: 3px; border-radius: 9px; background: #edf2ff; transform: rotate(-5deg); }
-.brand-mark span { display: block; width: 5px; border-radius: 4px; background: #4f6fc3; transform: rotate(25deg); }
-.brand-mark span:first-child { height: 14px; }
-.brand-mark span:last-child { height: 20px; background: #86a5ee; }
-.brand-name { color: #21304c; font-size: 20px; font-weight: 750; letter-spacing: -1px; }
-.brand-name span { color: #6484d8; }
+.brand-mark { display: inline-flex; width: 36px; height: 18px; flex: 0 0 auto; align-items: center; justify-content: center; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand-name { color: #172743; font-size: 20px; font-weight: 750; letter-spacing: -1px; }
 .sidebar-user { display: flex; align-items: center; gap: 10px; margin: 25px 2px 22px; padding: 11px 10px; border: 1px solid #edf0f5; border-radius: 12px; background: #fbfcfe; }
 .user-avatar, .topbar-avatar span, .leader-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #e7edfb; color: #5674bf; font-size: 11px; font-weight: 700; }
 .sidebar-user > span:nth-child(2), .leader-person > span:last-child { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
@@ -546,9 +543,8 @@ html { scroll-behavior: smooth; }
 .public-home { --public-ink: #172743; --public-muted: #727f94; --public-blue: #5275c9; --public-pale: #f3f6fd; --public-border: #e8edf4; min-height: 100vh; overflow: clip; background: #fff; color: var(--public-ink); font-family: Arial, "Noto Sans Arabic", sans-serif; }
 .public-home a { color: inherit; text-decoration: none; }
 .public-nav { position: sticky; top: 0; z-index: 20; display: flex; height: 74px; align-items: center; justify-content: space-between; gap: 28px; padding: 0 max(5vw, calc((100vw - 1280px) / 2)); border-bottom: 1px solid rgb(232 237 244 / 82%); background: rgb(255 255 255 / 94%); backdrop-filter: blur(14px); }
-.public-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: #1e2c47 !important; font-size: 21px; font-weight: 760; letter-spacing: -1.2px; }
-.public-brand > span:last-child > span { color: #6685d6; }
-.public-brand-mark { display: inline-flex; width: 31px; height: 31px; flex: 0 0 auto; align-items: center; justify-content: center; }
+.public-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: #172743 !important; font-size: 21px; font-weight: 760; letter-spacing: -1.2px; }
+.public-brand-mark { display: inline-flex; width: 44px; height: 22px; flex: 0 0 auto; align-items: center; justify-content: center; }
 .public-brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .public-nav-links, .public-nav-actions { display: flex; align-items: center; gap: 29px; }
@@ -1631,7 +1627,7 @@ html { scroll-behavior: smooth; }
 .premium-page { min-height: 100vh; padding: 0 28px 36px; background: radial-gradient(ellipse at 50% -15%, #eef3ff 0, transparent 54%), var(--fl-canvas); color: var(--fl-ink); }
 .premium-header { display: flex; width: min(100%, 1100px); min-height: 76px; align-items: center; justify-content: space-between; gap: 16px; margin: 0 auto; border-bottom: 1px solid #e8edf4; }
 .premium-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
-.premium-brand .brand-mark { width: 30px; height: 30px; }
+.premium-brand .brand-mark { width: 38px; height: 19px; }
 .premium-header-actions { display: flex; align-items: center; gap: 16px; }
 .premium-language, .premium-back { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #66758a; cursor: pointer; font-size: 12px; text-decoration: none; }
 .premium-language:hover, .premium-back:hover { border-color: #e2e8f2; background: #fff; color: #4968b2; }
