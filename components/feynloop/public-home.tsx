@@ -171,7 +171,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
           <a href="#how-it-works" className="hero-scroll" aria-label={t.scroll}><span>{t.scroll}</span><ArrowDown size={14} /></a>
         </section>
 
-        <HowItWorksSection lang={lang} />
+        <HowItWorksSection lang={lang} onStartJourney={onStartJourney} />
 
         <section className="public-proof-strip" aria-label={t.howMany}><span>{t.howMany}</span><i /><span>{t.ticker1}</span><i /><span>{t.ticker2}</span><i /><span>{t.ticker3}</span>        </section>
 

@@ -1,206 +1,284 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   ArrowRight,
-  BadgeCheck,
-  BriefcaseBusiness,
+  BookOpen,
   ChartNoAxesCombined,
   Check,
-  ClipboardCheck,
-  GitCompareArrows,
-  Map,
+  ChevronDown,
+  Compass,
+  FileSearch,
+  FolderKanban,
+  GraduationCap,
+  Route,
   Sparkles,
-  Upload,
+  Target,
 } from "lucide-react"
-import type { Language } from "./types"
+import type { Language, Section } from "./types"
+
+type Journey = Extract<Section, "discover" | "analyze">
+
+const stageIcons = [Compass, FileSearch, Route, BookOpen, Target, FolderKanban, ChartNoAxesCombined] as const
 
 const copy = {
   en: {
-    kicker: "YOUR NEXT CHAPTER, MADE CLEAR",
+    kicker: "THE PLATFORM JOURNEY",
     title: "How It Works",
-    lead: "A few thoughtful steps turn your experience into a career plan you can actually follow.",
-    steps: [
-      { title: "Upload your CV", text: "Share your CV and MANARA TECH will map the skills and experience you already bring.", preview: "resume" },
-      { title: "Choose your career path", text: "Select a career track and experience level to set a clear, personal destination.", preview: "path" },
-      { title: "Take your skill assessment", text: "Get a personalized assessment that checks what you know—not just what your CV says.", preview: "assessment" },
-      { title: "Discover your career insights", text: "Explore a detailed dashboard of your strengths, skill proficiency, and career readiness.", preview: "dashboard" },
-      { title: "Explore your skill gaps", text: "See how your current skills compare with role requirements and relevant market expectations.", preview: "gaps" },
-      { title: "Follow your personalized roadmap", text: "Build momentum with a structured plan of learning topics, projects, resources, and milestones.", preview: "roadmap" },
+    lead: "Start with a career question or a role in mind. Explore each stage of the shared learning journey, from a first direction to visible progress.",
+    choicesLabel: "CHOOSE YOUR STARTING POINT",
+    choices: [
+      { id: "discover" as const, eyebrow: "FOR THE CURIOUS", title: "Discover My Path", text: "Explore a few career directions with a short, clearly labeled demo assessment.", action: "Start with discovery" },
+      { id: "analyze" as const, eyebrow: "FOR THE FOCUSED", title: "Analyze My Career", text: "Already have a target role? Skip discovery and start with your CV and skills.", action: "Start with my role" },
     ],
-    resumeLabel: "YOUR CV", resumeName: "Maya_Karim_CV.pdf", resumeMeta: "PDF · 2.4 MB", uploaded: "Skills extracted", experience: "4 years experience",
-    targetRole: "Target career", level: "Experience level", roleName: "Product designer", levelName: "Intermediate", selected: "Selected for you",
-    questionLabel: "QUESTION 08 OF 20", question: "Which research method best uncovers an unmet user need?", options: ["A. Competitor audit", "B. Contextual interview", "C. Preference poll"], nextQuestion: "Personalized to your goals",
-    readiness: "Career readiness", strengths: "Your strongest skills", insightSkills: ["User research", "Prototyping", "Communication"], ready: "Ready to grow", match: "Role match",
-    current: "Your skills", market: "Role requirements", gapSkills: ["Design systems", "Data storytelling", "Accessibility"], develop: "Skills to strengthen",
-    roadmapLabel: "YOUR NEXT 5 WEEKS", milestones: ["Design systems foundations", "Build a portfolio project", "Share your work for feedback"], resources: "3 curated resources", milestone: "Milestone 01",
+    bridge: "Both starting points lead into the same skill assessment, learning resources, projects, and progress tools.",
+    stageLabel: "STAGE",
+    explore: "Explore Details",
+    hide: "Hide Details",
+    actionsLabel: "What you do",
+    featuresLabel: "Available in the platform",
+    outcomeLabel: "Your outcome",
+    stages: [
+      {
+        title: "Discover Your Direction",
+        summary: "Explore technology roles that connect with your interests, strengths, and working style.",
+        tasks: ["Answer five short questions about your interests, strengths, preferences, and skills.", "Compare your three suggested roles and open their role insights.", "Try a career mini-experience, then choose a direction to continue."],
+        features: ["A five-question discovery demo with three directional career matches.", "Role descriptions and mini-challenges for selected paths; results are guidance, not a career guarantee."],
+        outcome: "A thoughtful first direction to explore. Already know your goal? Skip straight to Stage 02.",
+      },
+      {
+        title: "Assess Your Skills",
+        summary: "Compare a target role with your experience, then validate skills through tailored questions.",
+        tasks: ["Choose a career and experience level.", "Optionally upload a PDF CV and complete a short role-specific assessment.", "Review the strengths, skill evidence, and development areas in your report."],
+        features: ["CV text extraction and role-focused assessment questions.", "A report that separates CV signals from answer evidence and shows role references and skill gaps."],
+        outcome: "A role-specific snapshot of demonstrated skills and practical areas to focus on next.",
+      },
+      {
+        title: "Build Your Learning Roadmap",
+        summary: "Turn the assessment into a clear sequence of topics and next steps for your selected role.",
+        tasks: ["Review the recommended stages and the skills each one covers.", "Use the suggested learning sequence to decide what to work on first.", "Open related resources and project ideas from the roadmap."],
+        features: ["A staged development roadmap in the assessment report, with suggested pace, focus, and milestones.", "A role-based learning roadmap with recommended resources in the learning space."],
+        outcome: "A more manageable route from your current evidence toward the skills your target role references.",
+      },
+      {
+        title: "Learn With Curated Resources",
+        summary: "Find role-specific learning links, keep track of what you have opened, and get help with concepts.",
+        tasks: ["Choose a resource for your current learning goal.", "Open the linked lesson or course, then save it or mark it complete when signed in.", "Ask the learning mentor about a concept or your next step."],
+        features: ["A curated, role-based library with free learning resources and premium course links to specific lessons or programs.", "Saved resources and completion tracking for signed-in learners, plus an AI learning mentor."],
+        outcome: "A focused resource list and a place to ask questions as you learn. Course availability and pricing are set by the linked provider.",
+      },
+      {
+        title: "Practice & Validate",
+        summary: "Use role-specific questions and career preview challenges to check your understanding and review feedback.",
+        tasks: ["Answer the tailored questions in a career assessment.", "Try an available mini-challenge and compare your answer with its explanation.", "Use the report to identify what to revisit."],
+        features: ["A short, role-specific skills assessment with answer-based findings.", "Mini-challenges with feedback in the discovery demo for supported roles."],
+        outcome: "A clearer view of what your answers demonstrate and what may need more practice; this is not continuous skill tracking.",
+      },
+      {
+        title: "Build Real Projects",
+        summary: "Capture practical work in a portfolio so your learning has something concrete to point to.",
+        tasks: ["Add a project title, description, and the tools or skills you used.", "Update its status as planned, in progress, or completed.", "Return to your saved project list as your work develops."],
+        features: ["A portfolio tracker that saves project details to your account.", "Project status editing and a saved portfolio entry for your own presentation."],
+        outcome: "A growing portfolio record of hands-on work. Project feedback is not currently part of this tracker.",
+      },
+      {
+        title: "Prepare & Grow",
+        summary: "Bring your assessment and learning activity together to see your progress and choose a next step.",
+        tasks: ["Revisit your assessment snapshot and development priorities.", "Keep your career direction and learning interests up to date.", "Check your XP, learning streak, and saved learning progress."],
+        features: ["Career readiness and skill-gap views in the assessment report.", "A learner dashboard with sample XP and streak values in the public demo, account-backed values for signed-in learners, and saved resource and project activity."],
+        outcome: "A clearer picture of your learning momentum and a grounded next step—not a hiring promise.",
+      },
+    ],
   },
   ar: {
-    kicker: "فصلك المهني القادم، بخطوات أوضح",
-    title: "كيف تعمل MANARA TECH؟",
-    lead: "خطوات بسيطة تحوّل خبراتك إلى خطة مهنية واضحة يمكنك اتباعها.",
-    steps: [
-      { title: "ارفع سيرتك الذاتية", text: "أضف سيرتك الذاتية لتستخرج MANARA TECH المهارات والخبرات التي تمتلكها بالفعل.", preview: "resume" },
-      { title: "اختر مسارك المهني", text: "حدد المسار المهني ومستوى خبرتك لتبدأ بهدف يناسبك.", preview: "path" },
-      { title: "أكمل تقييم مهاراتك", text: "أجب عن تقييم مخصص يقيس معرفتك الفعلية، وليس ما ورد في سيرتك فقط.", preview: "assessment" },
-      { title: "اكتشف رؤيتك المهنية", text: "استكشف لوحة مفصلة تعرض نقاط قوتك ومستوى مهاراتك وجاهزيتك المهنية.", preview: "dashboard" },
-      { title: "اكتشف فجوات مهاراتك", text: "قارن مهاراتك الحالية بمتطلبات الدور وتوقعات سوق العمل ذات الصلة.", preview: "gaps" },
-      { title: "اتبع خارطة تعلمك الشخصية", text: "تابع خطة منظمة تضم موضوعات التعلم ومشاريع عملية وموارد ومحطات إنجاز.", preview: "roadmap" },
+    kicker: "رحلتك عبر المنصة",
+    title: "كيف تعمل المنصة؟",
+    lead: "ابدأ بسؤال مهني أو بدور مستهدف. استكشف مراحل رحلة التعلّم المشتركة، من تحديد الاتجاه إلى متابعة التقدم.",
+    choicesLabel: "اختر نقطة البداية",
+    choices: [
+      { id: "discover" as const, eyebrow: "لمن يبحث عن اتجاه", title: "اكتشف مساري", text: "استكشف بعض المسارات المهنية عبر تقييم توضيحي قصير ومعلن بوضوح.", action: "ابدأ بالاكتشاف" },
+      { id: "analyze" as const, eyebrow: "لمن لديه هدف", title: "حلّل مساري المهني", text: "هل حددت دوراً مستهدفاً؟ تجاوز الاكتشاف وابدأ بسيرتك ومهاراتك.", action: "ابدأ بدوري المستهدف" },
     ],
-    resumeLabel: "سيرتك الذاتية", resumeName: "Omar_Karim_CV.pdf", resumeMeta: "PDF · ٢٫٤ MB", uploaded: "تم استخراج المهارات", experience: "٤ سنوات من الخبرة",
-    targetRole: "المسار المستهدف", level: "مستوى الخبرة", roleName: "مصمم منتجات", levelName: "متوسط", selected: "اختيارك الحالي",
-    questionLabel: "السؤال ٨ من ٢٠", question: "أي أسلوب بحث يكشف حاجة غير ملباة لدى المستخدم؟", options: ["أ. تحليل المنافسين", "ب. مقابلة في سياق الاستخدام", "ج. استطلاع التفضيلات"], nextQuestion: "مخصص لأهدافك",
-    readiness: "الجاهزية المهنية", strengths: "أقوى مهاراتك", insightSkills: ["أبحاث المستخدمين", "النمذجة الأولية", "التواصل"], ready: "جاهز للتطور", match: "التوافق مع الدور",
-    current: "مهاراتك", market: "متطلبات الدور", gapSkills: ["أنظمة التصميم", "سرد البيانات", "إمكانية الوصول"], develop: "مهارات للتطوير",
-    roadmapLabel: "أسابيعك الخمسة القادمة", milestones: ["أساسيات أنظمة التصميم", "إنجاز مشروع لمعرض أعمالك", "شارك عملك للحصول على ملاحظات"], resources: "٣ موارد مختارة", milestone: "المحطة ٠١",
+    bridge: "تصل نقطتا البداية إلى تقييم المهارات نفسه، وموارد التعلّم والمشاريع وأدوات متابعة التقدم.",
+    stageLabel: "المرحلة",
+    explore: "استكشف التفاصيل",
+    hide: "إخفاء التفاصيل",
+    actionsLabel: "ما الذي ستفعله",
+    featuresLabel: "المتاح في المنصة",
+    outcomeLabel: "النتيجة المتوقعة",
+    stages: [
+      {
+        title: "اكتشف اتجاهك",
+        summary: "استكشف أدواراً تقنية تتوافق مع اهتماماتك ونقاط قوتك وأسلوب عملك.",
+        tasks: ["أجب عن خمسة أسئلة قصيرة حول اهتماماتك ونقاط قوتك وتفضيلاتك ومهاراتك.", "قارن بين المسارات الثلاثة المقترحة وافتح تفاصيلها.", "جرّب تجربة مهنية مصغّرة، ثم اختر اتجاهاً للمتابعة."],
+        features: ["تقييم توضيحي من خمسة أسئلة وثلاثة مسارات مهنية إرشادية.", "أوصاف للأدوار وتحديات مصغّرة لمسارات محددة؛ النتائج إرشادية وليست ضماناً مهنياً."],
+        outcome: "اتجاه أولي يستحق الاستكشاف. إذا كان هدفك واضحاً، يمكنك الانتقال مباشرة إلى المرحلة الثانية.",
+      },
+      {
+        title: "قيّم مهاراتك",
+        summary: "قارن الدور المستهدف بخبراتك، ثم تحقّق من المهارات عبر أسئلة مخصصة.",
+        tasks: ["اختر المهنة ومستوى الخبرة.", "ارفع سيرة ذاتية بصيغة PDF اختيارياً، وأكمل تقييماً قصيراً مرتبطاً بالدور.", "راجع نقاط القوة وأدلة المهارات ومجالات التطوير في تقريرك."],
+        features: ["استخراج نص السيرة وأسئلة تقييم مرتبطة بالدور.", "تقرير يفصل بين مؤشرات السيرة وأدلة الإجابات، ويعرض مرجعاً للدور وفجوات المهارات."],
+        outcome: "ملخص لمهاراتك التي أظهرتها ومجالات عملية يمكنك التركيز عليها تالياً.",
+      },
+      {
+        title: "ابنِ خارطة تعلّمك",
+        summary: "حوّل نتائج التقييم إلى تسلسل واضح للموضوعات والخطوات التالية في المسار المختار.",
+        tasks: ["راجع المراحل المقترحة والمهارات التي تغطيها كل مرحلة.", "استخدم ترتيب التعلّم المقترح لتحديد ما تبدأ به.", "افتح الموارد وأفكار المشاريع المرتبطة بالخارطة."],
+        features: ["خارطة تطوير متدرجة في تقرير التقييم، مع وتيرة وتركيز ومحطات مقترحة.", "خارطة تعلّم بحسب المهنة، تتضمن موارد مقترحة في مساحة التعلّم."],
+        outcome: "مسار أوضح للانتقال من أدلتك الحالية إلى المهارات التي يشير إليها الدور المستهدف.",
+      },
+      {
+        title: "تعلّم بموارد مختارة",
+        summary: "اعثر على روابط تعلّم مرتبطة بدورك، وتابع ما فتحته، واطلب المساعدة في المفاهيم.",
+        tasks: ["اختر مورداً يناسب هدفك التعليمي الحالي.", "افتح الدرس أو الدورة المرتبطة، ثم احفظها أو حدّدها كمكتملة بعد تسجيل الدخول.", "اسأل مرشد التعلّم عن مفهوم أو خطوتك التالية."],
+        features: ["مكتبة بحسب المسار تضم موارد مجانية وروابط لدورات مدفوعة محددة.", "حفظ الموارد وتتبع إكمالها للمستخدمين المسجلين، إضافة إلى مرشد تعلّم بالذكاء الاصطناعي."],
+        outcome: "قائمة موارد مركزة ومساحة لطرح الأسئلة أثناء التعلّم. يحدد المزوّد توفر الدورات وأسعارها.",
+      },
+      {
+        title: "تدرّب وتحقّق",
+        summary: "استخدم أسئلة مرتبطة بدورك وتحديات مهنية مصغّرة لمراجعة فهمك والتغذية الراجعة.",
+        tasks: ["أجب عن الأسئلة المخصصة في تقييم المسار المهني.", "جرّب تحدياً مصغّراً متاحاً وقارن إجابتك بشرحها.", "استخدم التقرير لتحديد ما يستحق المراجعة."],
+        features: ["تقييم قصير للمهارات المرتبطة بالدور، مع نتائج مبنية على الإجابات.", "تحديات مصغّرة مع ملاحظات في تجربة الاكتشاف التجريبية للمسارات المدعومة."],
+        outcome: "صورة أوضح لما أظهرته إجاباتك وما قد يحتاج إلى مزيد من التدريب؛ لا تتبع المنصة مستوى المهارة باستمرار.",
+      },
+      {
+        title: "أنجز مشاريع عملية",
+        summary: "وثّق عملك العملي في ملف مشاريع لتعرض شيئاً ملموساً من تعلّمك.",
+        tasks: ["أضف عنوان المشروع ووصفه والأدوات أو المهارات التي استخدمتها.", "حدّث حالته إلى مخطط له أو قيد التنفيذ أو مكتمل.", "ارجع إلى قائمة مشاريعك المحفوظة مع تطور عملك."],
+        features: ["متتبع ملفات مشاريع يحفظ تفاصيلها في حسابك.", "تعديل حالة المشروع وسجل للأعمال التي تختار وصفها."],
+        outcome: "سجل متنامٍ لأعمالك التطبيقية. لا تتضمن أداة المشاريع حالياً ميزة لتقييم المشاريع.",
+      },
+      {
+        title: "استعد وتطوّر",
+        summary: "اجمع بين التقييم ونشاط التعلّم لمراجعة تقدمك واختيار خطوتك التالية.",
+        tasks: ["راجع ملخص التقييم وأولويات التطوير.", "حدّث المسار المهني واهتمامات التعلّم عند الحاجة.", "تابع نقاط الخبرة وسلسلة التعلّم والموارد المحفوظة."],
+        features: ["عرض الجاهزية المهنية وفجوات المهارات في تقرير التقييم.", "لوحة متعلّم تعرض نقاط الخبرة وسلسلة التعلّم بقيم تجريبية في العرض العام وقيم الحساب للمستخدمين المسجلين، إلى جانب نشاط الموارد والمشاريع المحفوظة."],
+        outcome: "رؤية أوضح لزخم تعلّمك وخطوة عملية تالية، من دون وعود بالتوظيف.",
+      },
+    ],
   },
 }
 
-const stepIcons = [Upload, BriefcaseBusiness, ClipboardCheck, ChartNoAxesCombined, GitCompareArrows, Map] as const
-
-type PreviewKind = "resume" | "path" | "assessment" | "dashboard" | "gaps" | "roadmap"
-
-export function HowItWorksSection({ lang }: { lang: Language }) {
+export function HowItWorksSection({ lang, onStartJourney }: { lang: Language; onStartJourney: (journey: Journey) => void }) {
   const t = copy[lang]
-  const stepsRef = useRef<HTMLDivElement>(null)
+  const timelineRef = useRef<HTMLOListElement>(null)
+  const [expandedStage, setExpandedStage] = useState<number | null>(null)
+  const [activeStage, setActiveStage] = useState(0)
 
   useEffect(() => {
-    const timeline = stepsRef.current
+    const timeline = timelineRef.current
     if (!timeline) return
 
-    const steps = Array.from(timeline.querySelectorAll<HTMLElement>(".how-step"))
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    if (reducedMotion) {
-      steps.forEach((step) => step.classList.add("is-visible"))
+    const rows = Array.from(timeline.querySelectorAll<HTMLElement>(".platform-journey-row"))
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      rows.forEach((row) => row.classList.add("is-visible"))
       return
     }
 
-    let frame = 0
-    const revealVisibleSteps = () => {
-      frame = 0
-      steps.forEach((step) => {
-        const bounds = step.getBoundingClientRect()
-        if (bounds.top < window.innerHeight * 0.9 && bounds.bottom > 0) step.classList.add("is-visible")
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add("is-visible")
+        observer.unobserve(entry.target)
       })
-    }
-    const scheduleReveal = () => {
-      if (!frame) frame = window.requestAnimationFrame(revealVisibleSteps)
-    }
+    }, { threshold: 0.12, rootMargin: "0px 0px -28px 0px" })
 
-    revealVisibleSteps()
-    window.addEventListener("scroll", scheduleReveal, { passive: true })
-    window.addEventListener("resize", scheduleReveal)
-
-    return () => {
-      window.removeEventListener("scroll", scheduleReveal)
-      window.removeEventListener("resize", scheduleReveal)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
+    rows.forEach((row) => observer.observe(row))
+    return () => observer.disconnect()
   }, [])
 
   return (
-    <section className="public-section how-it-works-section" id="how-it-works" aria-labelledby="how-it-works-title">
+    <section className="public-section how-it-works-section" id="how-it-works" aria-labelledby="how-it-works-title" dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="section-heading">
         <span className="section-kicker">{t.kicker}</span>
         <h2 id="how-it-works-title">{t.title}</h2>
         <p>{t.lead}</p>
       </div>
 
-      <div className="how-steps" ref={stepsRef}>
-        {t.steps.map((step, index) => {
-          const Icon = stepIcons[index]
+      <div className="platform-journey-start" aria-label={t.choicesLabel}>
+        <p className="platform-journey-start-label">{t.choicesLabel}</p>
+        <div className="platform-journey-start-grid">
+          {t.choices.map((choice) => {
+            const Icon = choice.id === "discover" ? Compass : Target
+            return (
+              <button
+                className={`platform-journey-start-card platform-journey-start-${choice.id}`}
+                key={choice.id}
+                type="button"
+                onClick={() => onStartJourney(choice.id)}
+              >
+                <span className="platform-journey-start-icon"><Icon size={19} aria-hidden="true" /></span>
+                <span className="platform-journey-start-copy">
+                  <span className="platform-journey-start-eyebrow">{choice.eyebrow}</span>
+                  <strong>{choice.title}</strong>
+                  <span>{choice.text}</span>
+                  <span className="platform-journey-start-action">{choice.action}<ArrowRight size={15} aria-hidden="true" /></span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <p className="platform-journey-bridge"><span aria-hidden="true" /><span>{t.bridge}</span></p>
+      </div>
+
+      <ol className="platform-journey-timeline" ref={timelineRef} aria-label={t.title}>
+        {t.stages.map((stage, index) => {
+          const Icon = stageIcons[index]
+          const isExpanded = expandedStage === index
+          const isActive = activeStage === index
+          const detailsId = `platform-journey-stage-${index + 1}-details`
+
           return (
-            <article className="how-step" key={step.title}>
-              <span className={`how-step-marker how-step-marker-${index}`} aria-hidden="true"><span>0{index + 1}</span></span>
-              <div className="how-step-copy">
-                <div className={`how-step-icon how-step-icon-${index}`}><Icon size={18} aria-hidden="true" /></div>
-                <span className="how-step-label">{lang === "ar" ? `الخطوة ٠${index + 1}` : `STEP 0${index + 1}`}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-              <StepPreview kind={step.preview as PreviewKind} lang={lang} />
-            </article>
+            <li className="platform-journey-row" key={stage.title}>
+              <article className={`platform-journey-card ${isActive ? "is-active" : ""}`}>
+                <div className="platform-journey-card-heading">
+                  <span className="platform-journey-icon"><Icon size={19} aria-hidden="true" /></span>
+                  <span className="platform-journey-step-label">{t.stageLabel} 0{index + 1} <span>· 07</span></span>
+                </div>
+                <h3>{stage.title}</h3>
+                <p className="platform-journey-summary">{stage.summary}</p>
+                <button
+                  className="platform-journey-toggle"
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={detailsId}
+                  onClick={() => {
+                    setActiveStage(index)
+                    setExpandedStage(isExpanded ? null : index)
+                  }}
+                >
+                  <span>{isExpanded ? t.hide : t.explore}</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                <div
+                  className="platform-journey-details"
+                  id={detailsId}
+                  data-open={isExpanded}
+                  aria-hidden={!isExpanded}
+                  inert={!isExpanded}
+                >
+                  <div className="platform-journey-details-inner">
+                    <div className="platform-journey-detail-group">
+                      <h4>{t.actionsLabel}</h4>
+                      <ul>{stage.tasks.map((task) => <li key={task}><Check size={14} aria-hidden="true" /><span>{task}</span></li>)}</ul>
+                    </div>
+                    <div className="platform-journey-detail-group">
+                      <h4>{t.featuresLabel}</h4>
+                      <ul>{stage.features.map((feature) => <li key={feature}><Sparkles size={14} aria-hidden="true" /><span>{feature}</span></li>)}</ul>
+                    </div>
+                    <div className="platform-journey-outcome">
+                      <span className="platform-journey-outcome-icon"><GraduationCap size={16} aria-hidden="true" /></span>
+                      <span><strong>{t.outcomeLabel}</strong><span>{stage.outcome}</span></span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <span className="platform-journey-node" aria-hidden="true">0{index + 1}</span>
+            </li>
           )
         })}
-      </div>
+      </ol>
     </section>
-  )
-}
-
-function StepPreview({ kind, lang }: { kind: PreviewKind; lang: Language }) {
-  const t = copy[lang]
-  const ar = lang === "ar"
-
-  if (kind === "resume") {
-    return (
-      <div className="how-step-visual" aria-hidden="true">
-        <div className="how-preview-surface upload-preview">
-          <div className="upload-preview-icon"><Upload size={19} /></div>
-          <div className="upload-preview-copy"><span>{t.resumeLabel}</span><strong>{t.resumeName}</strong><small>{t.resumeMeta}</small></div>
-          <span className="upload-check"><Check size={14} /></span>
-          <div className="upload-preview-footer"><span><BadgeCheck size={13} />{t.uploaded}</span><span>{t.experience}</span></div>
-        </div>
-      </div>
-    )
-  }
-
-  if (kind === "path") {
-    return (
-      <div className="how-step-visual" aria-hidden="true">
-        <div className="how-preview-surface path-preview">
-          <div className="path-preview-heading"><span className="path-preview-avatar">{ar ? "O" : "M"}</span><span><small>{t.selected}</small><strong>{t.targetRole}</strong></span><Sparkles size={16} /></div>
-          <div className="path-preview-choice"><span className="path-choice-icon"><BriefcaseBusiness size={16} /></span><span><small>{t.targetRole}</small><strong>{t.roleName}</strong></span><Check size={15} /></div>
-          <div className="path-preview-choice"><span className="path-choice-icon path-choice-icon-green"><ChartNoAxesCombined size={16} /></span><span><small>{t.level}</small><strong>{t.levelName}</strong></span><Check size={15} /></div>
-        </div>
-      </div>
-    )
-  }
-
-  if (kind === "assessment") {
-    return (
-      <div className="how-step-visual" aria-hidden="true">
-        <div className="how-preview-surface assessment-preview">
-          <div className="assessment-preview-top"><span>{t.questionLabel}</span><span><i /> <i /> <i /> <i /> <i /></span></div>
-          <strong>{t.question}</strong>
-          <div className="assessment-options">{t.options.map((option, index) => <span className={index === 1 ? "is-selected" : ""} key={option}>{option}{index === 1 && <Check size={13} />}</span>)}</div>
-          <div className="assessment-preview-footer"><span><Sparkles size={13} />{t.nextQuestion}</span><ArrowRight size={15} /></div>
-        </div>
-      </div>
-    )
-  }
-
-  if (kind === "dashboard") {
-    return (
-      <div className="how-step-visual" aria-hidden="true">
-        <div className="how-preview-surface dashboard-preview">
-          <div className="dashboard-preview-main"><span>{t.readiness}</span><strong>78<small>%</small></strong><div className="dashboard-progress"><i /></div><small>{t.ready}</small></div>
-          <div className="dashboard-preview-skills"><span>{t.strengths}</span>{t.insightSkills.map((skill, index) => <div className="dashboard-skill" key={skill}><i className={`skill-dot skill-dot-${index}`} />{skill}<b>{[92, 86, 81][index]}%</b></div>)}</div>
-          <span className="dashboard-match"><ChartNoAxesCombined size={13} />{t.match} <strong>+12%</strong></span>
-        </div>
-      </div>
-    )
-  }
-
-  if (kind === "gaps") {
-    return (
-      <div className="how-step-visual" aria-hidden="true">
-        <div className="how-preview-surface gaps-preview">
-          <div className="gaps-preview-heading"><span>{t.current}</span><span>{t.market}</span></div>
-          {t.gapSkills.map((skill, index) => <div className="gap-row" key={skill}><span>{skill}</span><div className="gap-bars"><i style={{ width: `${[55, 42, 68][index]}%` }} /><b style={{ width: `${[90, 82, 94][index]}%` }} /></div><small>{["-35", "-40", "-26"][index]}</small></div>)}
-          <div className="gap-preview-footer"><span><i />{t.develop}</span><span>{ar ? "مقارنة بمتطلبات السوق" : "Compared with market needs"}</span></div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="how-step-visual" aria-hidden="true">
-      <div className="how-preview-surface roadmap-preview">
-        <div className="roadmap-preview-header"><span className="roadmap-preview-icon"><Map size={15} /></span><span><small>{t.roadmapLabel}</small><strong>{ar ? "مصممة حول هدفك" : "Built around your goal"}</strong></span><span className="roadmap-resource-count">{t.resources}</span></div>
-        <div className="roadmap-progress-track"><i /></div>
-        {t.milestones.map((milestone, index) => <div className={`roadmap-preview-item roadmap-preview-item-${index}`} key={milestone}><span>{index === 0 ? <Check size={11} /> : `0${index + 1}`}</span><span><small>{index === 0 ? t.milestone : ar ? `المحطة ٠${index + 1}` : `MILESTONE 0${index + 1}`}</small><strong>{milestone}</strong></span></div>)}
-      </div>
-    </div>
   )
 }
