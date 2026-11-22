@@ -187,8 +187,8 @@ button { color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #90aafa; outline-offset: 2px; }
 .app-shell { display: flex; min-height: 100vh; background: var(--fl-canvas); color: var(--fl-ink); font-size: 14px; }
 .app-sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 30; display: flex; width: 246px; flex-direction: column; padding: 23px 15px 15px; border-inline-end: 1px solid var(--fl-line); background: #fff; }
-.brand-lockup { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px; }
-.brand-mark { display: inline-flex; width: 48px; height: 48px; flex: 0 0 auto; align-items: center; justify-content: center; }
+.brand-lockup { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px; }
+.brand-mark { display: inline-flex; width: 56px; height: 56px; flex: 0 0 auto; align-items: center; justify-content: center; }
 .brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .brand-name { color: #172743; font-size: 15px; font-weight: 800; letter-spacing: .8px; white-space: nowrap; }
 .sidebar-user { display: flex; align-items: center; gap: 10px; margin: 25px 2px 22px; padding: 11px 10px; border: 1px solid #edf0f5; border-radius: 12px; background: #fbfcfe; }
@@ -570,7 +570,7 @@ html { scroll-behavior: smooth; }
 .public-home a { color: inherit; text-decoration: none; }
 .public-nav { position: sticky; top: 0; z-index: 20; display: flex; height: 74px; align-items: center; justify-content: space-between; gap: 28px; padding: 0 max(5vw, calc((100vw - 1280px) / 2)); border-bottom: 1px solid rgb(232 237 244 / 82%); background: rgb(255 255 255 / 94%); backdrop-filter: blur(14px); }
 .public-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; color: #172743 !important; font-size: 16px; font-weight: 800; letter-spacing: .8px; white-space: nowrap; }
-.public-brand-mark { display: inline-flex; width: 48px; height: 48px; flex: 0 0 auto; align-items: center; justify-content: center; }
+.public-brand-mark { display: inline-flex; width: 60px; height: 60px; flex: 0 0 auto; align-items: center; justify-content: center; }
 .public-brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .public-nav-links, .public-nav-actions { display: flex; align-items: center; gap: 29px; }
@@ -687,7 +687,7 @@ html { scroll-behavior: smooth; }
 .choose-footnote svg { color: #bf935d; }
 .public-footer { display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 20px; padding: 15px max(5vw, calc((100vw - 1280px) / 2)); border-top: 1px solid #edf0f5; background: #fbfcfe; color: #8a95a6; font-size: 9px; }
 .public-footer .public-brand { font-size: 16px; }
-.public-footer .public-brand-mark { width: 34px; height: 34px; border-radius: 8px; }
+.public-footer .public-brand-mark { width: 44px; height: 44px; border-radius: 8px; }
 .footer-back-top { display: inline-flex; align-items: center; gap: 5px; color: #76849a !important; }
 .public-home[dir="rtl"] .hero-primary > svg, .public-home[dir="rtl"] .hero-secondary > .play-mark > svg, .public-home[dir="rtl"] .journey-link > svg, .public-home[dir="rtl"] .choice-cta > svg, .public-home[dir="rtl"] .flow-arrow > svg { transform: scaleX(-1); }
 .public-home :focus-visible { outline: 3px solid #90aafa; outline-offset: 3px; }
@@ -705,7 +705,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 760px) {
   .public-nav { height: 64px; gap: 12px; padding-inline: 5vw; }
   .public-brand { gap: 6px; font-size: 14px; letter-spacing: .45px; }
-  .public-brand-mark { width: 36px; height: 36px; }
+  .public-brand-mark { width: 44px; height: 44px; }
   .public-nav-links { gap: 14px; }
   .public-nav-links a { font-size: 10px; }
   .public-nav-actions { gap: 7px; }
@@ -744,7 +744,7 @@ html { scroll-behavior: smooth; }
   .public-language span { font-size: 9px; }
   .public-section { scroll-margin-top: 78px; }
   .public-brand { gap: 5px; font-size: 12px; letter-spacing: .25px; }
-  .public-brand-mark { width: 32px; height: 32px; }
+  .public-brand-mark { width: 40px; height: 40px; }
   .hero-eyebrow { font-size: 8px; letter-spacing: .85px; }
   .hero-copy h1 { margin-top: 14px; font-size: clamp(35px, 10vw, 45px); }
   .hero-actions { gap: 13px; margin-top: 21px; }
@@ -920,12 +920,12 @@ html { scroll-behavior: smooth; }
 .preview-start-link:hover { transform: translateY(-2px); background: #f5f8ff; box-shadow: 0 8px 18px rgb(34 71 145 / 10%); }
 .platform-preview { min-width: 0; overflow: hidden; border: 1px solid #dce5f3; border-radius: 17px; background: #fff; box-shadow: 0 32px 78px rgb(19 39 78 / 16%), 0 3px 10px rgb(19 39 78 / 5%); }
 .career-preview { color: #182642; font-family: inherit; }
-.career-preview-topbar { display: flex; min-height: 47px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 15px; border-bottom: 1px solid #e9eef6; background: #fff; }
+.career-preview-topbar { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 15px; border-bottom: 1px solid #e9eef6; background: #fff; }
 .career-preview-brand, .career-preview-actions { display: flex; align-items: center; gap: 8px; }
 .career-preview-brand > strong { color: #19305b; font-size: 10px; font-weight: 800; letter-spacing: -.35px; }
 .career-brand-divider { height: 17px; border-inline-start: 1px solid #e0e6f0; }
 .career-preview-brand > span:last-child { color: #77859c; font-size: 8px; font-weight: 600; }
-.preview-brand-mark { display: inline-flex; width: 36px; height: 36px; flex: 0 0 auto; align-items: center; justify-content: center; }
+.preview-brand-mark { display: inline-flex; width: 44px; height: 44px; flex: 0 0 auto; align-items: center; justify-content: center; }
 .preview-brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .career-preview-actions { gap: 10px; }
 .career-toolbar-icon { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #e9eef5; border-radius: 8px; background: #fff; color: #66758d; }
