@@ -4,7 +4,7 @@ import { Pool } from "pg"
 import * as schema from "./schema"
 
 const connectionString = process.env.DATABASE_URL
-if (!connectionString) throw new Error("DATABASE_URL is required for FeynLoop billing.")
+if (!connectionString) throw new Error("DATABASE_URL is required for MANARA TEC billing.")
 
 const globalForDatabase = globalThis as typeof globalThis & { feynloopPool?: Pool }
 

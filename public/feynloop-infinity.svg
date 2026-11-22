@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" fill="none">
-  <defs>
-    <linearGradient id="feynloop-gradient" x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2878F0" />
-      <stop offset="1" stop-color="#853CE8" />
-    </linearGradient>
-  </defs>
-  <path d="M100 50C78 22 42 17 22 36C3 54 17 79 43 78C66 77 84 55 100 50C122 22 158 17 178 36C197 54 183 79 157 78C134 77 116 55 100 50Z" stroke="url(#feynloop-gradient)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-</svg>

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { ProfilePage } from "@/components/feynloop/profile-page"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 
-export const metadata: Metadata = { title: "Your profile — FeynLoop", description: "Manage your FeynLoop account and learning journey." }
+export const metadata: Metadata = { title: "Your profile — MANARA TEC", description: "Manage your MANARA TEC account and learning journey." }
 
 export default async function ProfileRoute() {
   const user = await getAuthenticatedUser()

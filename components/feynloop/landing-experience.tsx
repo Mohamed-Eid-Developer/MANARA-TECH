@@ -10,7 +10,7 @@ import type { Language } from "./types"
 
 const experienceCopy = {
   en: {
-    previewKicker: "A LOOK INSIDE FEYNLOOP",
+    previewKicker: "A LOOK INSIDE MANARA TEC",
     previewTitle: "See your journey take shape.",
     previewLead: "A clear view of what you already know, what to learn next, and the progress you make along the way.",
     previewPoints: ["A role-fit snapshot", "A roadmap built around your gaps", "Progress you can see and share"],
@@ -46,7 +46,7 @@ const experienceCopy = {
     xp: "XP this week",
     growthKicker: "SMALL STEPS, REAL PROGRESS",
     growthTitle: "Your progress, your growth.",
-    growthLead: "Build confidence one skill at a time. FeynLoop helps you spot the gaps, practice with purpose, and keep evidence of what you can do.",
+    growthLead: "Build confidence one skill at a time. MANARA TEC helps you spot the gaps, practice with purpose, and keep evidence of what you can do.",
     stages: [
       { title: "Discover skills", text: "See your strengths and the skills your goal calls for.", metric: "Your starting point" },
       { title: "Learn new concepts", text: "Follow short, focused lessons selected for your roadmap.", metric: "A clear next step" },
@@ -61,7 +61,7 @@ const experienceCopy = {
     growthBadge: "Consistent learner",
   },
   ar: {
-    previewKicker: "لمحة من داخل فين لوب",
+    previewKicker: "لمحة من داخل MANARA TEC",
     previewTitle: "شاهد رحلتك وهي تتشكل.",
     previewLead: "رؤية واضحة لما تجيده بالفعل، وما يمكنك تعلمه تالياً، والتقدم الذي تحرزه في الطريق.",
     previewPoints: ["ملخص لمدى توافقك مع الدور", "خارطة تعلم تسد فجواتك", "تقدم يمكنك متابعته ومشاركته"],
@@ -97,7 +97,7 @@ const experienceCopy = {
     xp: "نقطة هذا الأسبوع",
     growthKicker: "خطوات صغيرة، تقدم حقيقي",
     growthTitle: "تقدمك، ونموك.",
-    growthLead: "ابنِ ثقتك مهارة بعد أخرى. تساعدك فين لوب على اكتشاف الفجوات، والتدرب بهدف، والاحتفاظ بدليل على ما تستطيع إنجازه.",
+    growthLead: "ابنِ ثقتك مهارة بعد أخرى. تساعدك MANARA TEC على اكتشاف الفجوات، والتدرب بهدف، والاحتفاظ بدليل على ما تستطيع إنجازه.",
     stages: [
       { title: "اكتشف مهاراتك", text: "تعرّف على نقاط قوتك والمهارات التي يتطلبها هدفك.", metric: "نقطة البداية" },
       { title: "تعلّم مفاهيم جديدة", text: "اتبع دروساً قصيرة ومركزة تناسب خارطة تعلمك.", metric: "خطوتك التالية" },
@@ -117,29 +117,29 @@ const faqCopy = {
   en: {
     kicker: "A FEW THINGS YOU MAY BE WONDERING",
     title: "Frequently Asked Questions",
-    lead: "Clear answers about finding a path and building skills with FeynLoop.",
+    lead: "Clear answers about finding a path and building skills with MANARA TEC.",
     items: [
-      { question: "What is FeynLoop?", answer: "FeynLoop is a career-learning platform that helps you explore possible career directions or build skills for a role you have in mind." },
+      { question: "What is MANARA TEC?", answer: "MANARA TEC is a career-learning platform that helps you explore possible career directions or build skills for a role you have in mind." },
       { question: "How do the learning paths work?", answer: "Discover My Path starts with your interests and helps you explore roles and a learning roadmap. Analyze My Career compares your CV and skills with a target role so you can focus on skill gaps." },
-      { question: "Who can use FeynLoop?", answer: "Anyone exploring a career direction or preparing for a role can use FeynLoop. You can start without a specific goal or come with one already in mind." },
+      { question: "Who can use MANARA TEC?", answer: "Anyone exploring a career direction or preparing for a role can use MANARA TEC. You can start without a specific goal or come with one already in mind." },
       { question: "How does progress tracking work?", answer: "Your roadmap and dashboard show milestones, completed activities, skill development, and next steps so you can see what you have done and what to focus on." },
       { question: "Can I switch between learning paths?", answer: "Yes. Choose the path that fits your current goal; you can explore another direction or target a different role whenever your plans change." },
-      { question: "Is FeynLoop suitable for beginners?", answer: "Yes. Start with guided career exploration or a role goal, then work through focused learning steps and hands-on challenges at your own pace." },
-      { question: "How does FeynLoop personalize learning?", answer: "Your assessment, or your CV and target role, help shape the roles and skills in your roadmap so you can focus on the gaps that matter for your goal." },
+      { question: "Is MANARA TEC suitable for beginners?", answer: "Yes. Start with guided career exploration or a role goal, then work through focused learning steps and hands-on challenges at your own pace." },
+      { question: "How does MANARA TEC personalize learning?", answer: "Your assessment, or your CV and target role, help shape the roles and skills in your roadmap so you can focus on the gaps that matter for your goal." },
     ],
   },
   ar: {
     kicker: "إجابات عن أسئلتك",
     title: "الأسئلة الشائعة",
-    lead: "إجابات واضحة حول اختيار المسار وبناء المهارات مع فين لوب.",
+    lead: "إجابات واضحة حول اختيار المسار وبناء المهارات مع MANARA TEC.",
     items: [
-      { question: "ما هي فين لوب؟", answer: "فين لوب منصة للتعلم والتطور المهني تساعدك على استكشاف اتجاهات مهنية أو بناء مهارات لدور تطمح إليه." },
+      { question: "ما هي MANARA TEC؟", answer: "MANARA TEC منصة للتعلم والتطور المهني تساعدك على استكشاف اتجاهات مهنية أو بناء مهارات لدور تطمح إليه." },
       { question: "كيف تعمل مسارات التعلم؟", answer: "يبدأ مسار اكتشف مسارك باهتماماتك ويساعدك على استكشاف المهن وخارطة التعلم. أما حلّل مسارك المهني فيقارن سيرتك ومهاراتك بدور مستهدف لتحديد الفجوات." },
-      { question: "من يمكنه استخدام فين لوب؟", answer: "يمكن لأي شخص يستكشف اتجاهاً مهنياً أو يستعد لدور وظيفي استخدام فين لوب. يمكنك البدء دون هدف محدد أو مع مهنة تطمح إليها." },
+      { question: "من يمكنه استخدام MANARA TEC؟", answer: "يمكن لأي شخص يستكشف اتجاهاً مهنياً أو يستعد لدور وظيفي استخدام MANARA TEC. يمكنك البدء دون هدف محدد أو مع مهنة تطمح إليها." },
       { question: "كيف أتابع تقدمي؟", answer: "تعرض خارطة التعلم ولوحة المعلومات المحطات والأنشطة المكتملة وتطور المهارات والخطوات التالية لتعرف ما أنجزته وما يمكنك التركيز عليه." },
       { question: "هل يمكنني التبديل بين مسارات التعلم؟", answer: "نعم. اختر المسار الأنسب لهدفك الحالي، ويمكنك استكشاف اتجاه آخر أو استهداف دور مختلف عندما تتغير خططك." },
-      { question: "هل تناسب فين لوب المبتدئين؟", answer: "نعم. ابدأ باستكشاف مهني موجه أو بهدف وظيفي، ثم تابع خطوات تعلم مركزة وتحديات عملية بالسرعة التي تناسبك." },
-      { question: "كيف تخصص فين لوب تجربة التعلم؟", answer: "تساعد إجابات التقييم، أو سيرتك والدور المستهدف، على تشكيل الأدوار والمهارات في خارطة التعلم كي تركز على الفجوات المناسبة لهدفك." },
+      { question: "هل تناسب MANARA TEC المبتدئين؟", answer: "نعم. ابدأ باستكشاف مهني موجه أو بهدف وظيفي، ثم تابع خطوات تعلم مركزة وتحديات عملية بالسرعة التي تناسبك." },
+      { question: "كيف تخصص MANARA TEC تجربة التعلم؟", answer: "تساعد إجابات التقييم، أو سيرتك والدور المستهدف، على تشكيل الأدوار والمهارات في خارطة التعلم كي تركز على الفجوات المناسبة لهدفك." },
     ],
   },
 }
@@ -202,7 +202,7 @@ export function CareerDashboardPreview({ lang }: { lang: Language }) {
   return (
     <div className="platform-preview career-preview" role="region" aria-label={copy.title}>
       <div className="career-preview-topbar">
-        <div className="career-preview-brand"><span className="preview-brand-mark" aria-hidden="true"><i /><i /><i /></span><strong>feynloop</strong><span className="career-brand-divider" /><span>{copy.title}</span></div>
+        <div className="career-preview-brand"><span className="preview-brand-mark" aria-hidden="true"><i /><i /><i /></span><strong>MANARA TEC</strong><span className="career-brand-divider" /><span>{copy.title}</span></div>
         <div className="career-preview-actions"><span className="career-live-status"><i />{copy.updated}</span><span className="career-toolbar-icon" aria-hidden="true"><Search /></span><span className="career-toolbar-icon" aria-hidden="true"><Bell /></span><span className="career-avatar" aria-label={copy.profile}>M</span></div>
       </div>
       <div className="career-preview-shell">

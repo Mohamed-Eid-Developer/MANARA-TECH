@@ -33,8 +33,8 @@ export async function ensurePlanPrice(planKey: PlanKey) {
 
   if (!product) {
     product = await stripe.products.create({
-      name: "FeynLoop Premium",
-      description: "FeynLoop Premium career learning membership",
+      name: "MANARA TEC Premium",
+      description: "MANARA TEC Premium career learning membership",
       metadata: { catalog: CATALOG_VERSION },
     }, { idempotencyKey: "feynloop-premium-product-v1" })
   }
@@ -45,7 +45,7 @@ export async function ensurePlanPrice(planKey: PlanKey) {
     unit_amount: plan.amountMinor,
     recurring: { interval: plan.interval, interval_count: plan.intervalCount },
     lookup_key: plan.lookupKey,
-    nickname: `FeynLoop Premium — ${plan.period}`,
+    nickname: `MANARA TEC Premium — ${plan.period}`,
     metadata: { catalog: CATALOG_VERSION, plan_key: planKey },
   }, { idempotencyKey: `feynloop-price-${planKey}-egp-v1` })
 }

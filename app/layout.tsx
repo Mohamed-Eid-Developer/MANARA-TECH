@@ -3,11 +3,11 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "FeynLoop — Career skill assessment and learning roadmap",
-  description: "Assess your career skills with CV-informed questions, discover strengths and skill gaps, and follow a personalized development roadmap.",
-  openGraph: { title: "FeynLoop — Career skill assessment and learning roadmap", description: "Validate your skills, understand role-aligned gaps, and build a focused learning roadmap with FeynLoop.", type: "website" },
-  applicationName: "FeynLoop",
-  icons: { icon: "/icon.svg" },
+  title: "MANARA TEC — Career learning and development",
+  description: "Explore career directions, build in-demand skills, and follow a personalized learning roadmap with MANARA TEC.",
+  openGraph: { title: "MANARA TEC — Career learning and development", description: "Explore career paths, understand your skill gaps, and build a focused learning roadmap with MANARA TEC.", siteName: "MANARA TEC", type: "website" },
+  applicationName: "MANARA TEC",
+  icons: { icon: "/icon.svg", apple: "/icon.svg" },
 }
 
 export const viewport: Viewport = {

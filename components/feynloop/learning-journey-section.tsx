@@ -11,7 +11,7 @@ const journeyCopy = {
   en: {
     kicker: "A CLEAR PATH, STEP BY STEP",
     title: "Your Learning Journey",
-    lead: "Start with curiosity or a career goal. FeynLoop connects each choice to a practical next step and a clearer view of your progress.",
+    lead: "Start with curiosity or a career goal. MANARA TEC connects each choice to a practical next step and a clearer view of your progress.",
     learnTitle: "How You Learn",
     learnLead: "Find your starting point, understand what to build, then move through focused learning and hands-on practice.",
     steps: [
@@ -44,7 +44,7 @@ const journeyCopy = {
   ar: {
     kicker: "مسار واضح، خطوة بعد أخرى",
     title: "رحلة تعلمك",
-    lead: "ابدأ بفضولك أو بهدف مهني. تربط فين لوب كل اختيار بخطوة عملية تالية ورؤية أوضح لتقدمك.",
+    lead: "ابدأ بفضولك أو بهدف مهني. تربط MANARA TEC كل اختيار بخطوة عملية تالية ورؤية أوضح لتقدمك.",
     learnTitle: "كيف تتعلم",
     learnLead: "حدد نقطة البداية، واكتشف ما تحتاج إلى تطويره، ثم تابع التعلم المركز والتدريب العملي.",
     steps: [

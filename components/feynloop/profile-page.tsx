@@ -25,13 +25,13 @@ export function ProfilePage({ name, email }: { name: string; email: string }) {
 
   return (
     <main className="auth-page">
-      <header className="auth-page-header"><Link href="/" className="public-brand" aria-label="FeynLoop home"><span className="public-brand-mark" aria-hidden="true"><Image src="/feynloop-infinity.svg" alt="" width={44} height={22} /></span><span>FeynLoop</span></Link></header>
+      <header className="auth-page-header"><Link href="/" className="public-brand" aria-label="MANARA TEC home"><span className="public-brand-mark" aria-hidden="true"><Image src="/manara-symbol.svg" alt="" width={32} height={32} /></span><span>MANARA TEC</span></Link></header>
       <section className="auth-card profile-card" aria-labelledby="profile-title">
-        <Link href="/" className="auth-back"><ArrowLeft size={15} />Back to FeynLoop</Link>
+        <Link href="/" className="auth-back"><ArrowLeft size={15} />Back to MANARA TEC</Link>
         <span className="profile-avatar"><UserRound size={25} /><span>{initials}</span></span>
         <h1 id="profile-title">Your profile</h1>
         <p className="auth-intro">Manage your account and continue where you left off.</p>
-        <div className="profile-details"><span>Name</span><strong>{name || "FeynLoop learner"}</strong><span>Email</span><strong>{email}</strong></div>
+        <div className="profile-details"><span>Name</span><strong>{name || "MANARA TEC learner"}</strong><span>Email</span><strong>{email}</strong></div>
         <Link className="auth-submit profile-journey" href="/#your-learning-journey">My Learning Journey</Link>
         <button className="profile-logout" type="button" onClick={() => void signOut()} disabled={busy}>{busy ? <LoaderCircle className="premium-spinner" size={16} /> : <LogOut size={16} />}Log out</button>
       </section>
