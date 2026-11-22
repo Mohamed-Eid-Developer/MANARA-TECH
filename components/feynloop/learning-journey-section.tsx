@@ -11,7 +11,7 @@ const journeyCopy = {
   en: {
     kicker: "A CLEAR PATH, STEP BY STEP",
     title: "Your Learning Journey",
-    lead: "Start with curiosity or a career goal. FeynLoop connects each choice to a practical next step and a clearer view of your progress.",
+    lead: "Start with curiosity or a career goal. MANARA TECH connects each choice to a practical next step and a clearer view of your progress.",
     learnTitle: "How You Learn",
     learnLead: "Find your starting point, understand what to build, then move through focused learning and hands-on practice.",
     steps: [
@@ -44,35 +44,35 @@ const journeyCopy = {
   ar: {
     kicker: "مسار واضح، خطوة بعد أخرى",
     title: "رحلة تعلمك",
-    lead: "ابدئي بفضولك أو بهدف مهني. تربط فين لوب كل اختيار بخطوة عملية تالية ورؤية أوضح لتقدمك.",
-    learnTitle: "كيف تتعلمين",
-    learnLead: "حددي نقطة البداية، واكتشفي ما تحتاجين إلى تطويره، ثم تابعي التعلم المركز والتدريب العملي.",
+    lead: "ابدأ بفضولك أو بهدف مهني. تربط MANARA TECH كل اختيار بخطوة عملية تالية ورؤية أوضح لتقدمك.",
+    learnTitle: "كيف تتعلم",
+    learnLead: "حدد نقطة البداية، واكتشف ما تحتاج إلى تطويره، ثم تابع التعلم المركز والتدريب العملي.",
     steps: [
-      { title: "اختاري نقطة البداية", text: "استكشفي المهن أو حددي دوراً تطمحين إليه.", icon: Compass },
-      { title: "اكتشفي ما تحتاجين إليه", text: "تعرّفي على نقاط قوتك والمهارات التي يمكنك تطويرها تالياً.", icon: BrainCircuit },
-      { title: "تعلّمي بالتطبيق", text: "اتبعي خارطتك عبر الدروس والتحديات والمشاريع.", icon: BookOpenCheck },
-      { title: "راجعي تقدمك", text: "تابعي محطاتك وشاهدي تطور مهاراتك مع الوقت.", icon: BarChart3 },
+      { title: "اختر نقطة البداية", text: "استكشف المهن أو حدد دوراً تطمح إليه.", icon: Compass },
+      { title: "اكتشف ما تحتاج إليه", text: "تعرّف على نقاط قوتك والمهارات التي يمكنك تطويرها تالياً.", icon: BrainCircuit },
+      { title: "تعلّم بالتطبيق", text: "اتبع خارطتك عبر الدروس والتحديات والمشاريع.", icon: BookOpenCheck },
+      { title: "راجع تقدمك", text: "تابع محطاتك ولاحظ تطور مهاراتك مع الوقت.", icon: BarChart3 },
     ],
     pathsTitle: "طريقتان للبدء",
-    pathsLead: "اختاري المسار الأنسب لخطوتك الحالية.",
-    discoverLabel: "للباحثات عن اتجاه",
-    discoverTitle: "اكتشفي مساري",
-    discoverText: "استكشفي الخيارات المهنية عبر تقييم قصير وتوصيات للأدوار وتحديات مصغرة وخارطة تعلم شخصية.",
+    pathsLead: "اختر المسار الأنسب لخطوتك الحالية.",
+    discoverLabel: "لمن يبحث عن اتجاه",
+    discoverTitle: "اكتشف مسارك",
+    discoverText: "استكشف الخيارات المهنية عبر تقييم قصير وتوصيات للأدوار وتحديات مصغرة وخارطة تعلم شخصية.",
     discoverPoints: ["تقييم لنقاط القوة والاهتمامات", "توصيات مهنية للاستكشاف", "تحديات مصغرة وخارطة تعلم"],
-    discoverCta: "استكشفي المهن",
-    discoverVisual: "اكتشفي مهنة تناسبك",
-    discoverAlt: "متعلّمة تستكشف مساراتها المهنية في مساحة تقنية حديثة",
-    analyzeLabel: "لمن لديها هدف",
-    analyzeTitle: "حلّلي مساري المهني",
-    analyzeText: "قارني سيرتك ومهاراتك بمتطلبات دور مستهدف، واكتشفي الفجوات، وحوليها إلى خطة تطوير مركزة.",
+    discoverCta: "استكشف المهن",
+    discoverVisual: "اكتشف مهنة تناسبك",
+    discoverAlt: "شخص يستكشف مسارات مهنية في مساحة تقنية حديثة",
+    analyzeLabel: "لمن لديه هدف",
+    analyzeTitle: "حلّل مسارك المهني",
+    analyzeText: "قارن سيرتك ومهاراتك بمتطلبات دور مستهدف، واكتشف الفجوات، وحوّلها إلى خطة تطوير مركزة.",
     analyzePoints: ["مقارنة المهارات بمتطلبات الدور", "فهم نقاط القوة والفجوات", "خطة تطوير واضحة"],
-    analyzeCta: "حلّلي مهاراتي",
-    analyzeVisual: "تعرّفي على خطوتك التعليمية التالية",
-    analyzeAlt: "محترفة تراجع سيرتها الذاتية ومهاراتها على حاسوب محمول",
-    footnote: "ابدئي بسؤال أو بهدف، واختاري اتجاهاً آخر عندما تتغير خططك.",
-    bridge: "تعلّمي · تدرّبي · راجعي · واصلي التقدم",
+    analyzeCta: "حلّل مهاراتي",
+    analyzeVisual: "تعرّف على خطوتك التعليمية التالية",
+    analyzeAlt: "شخص يراجع سيرته الذاتية ومهاراته على حاسوب محمول",
+    footnote: "ابدأ بسؤال أو بهدف، واختر اتجاهاً آخر عندما تتغير خططك.",
+    bridge: "تعلّم · تدرّب · راجع · واصل التقدم",
     growTitle: "كيف تنمين مهاراتك",
-    growLead: "شاهدي خارطة تعلمك وتطور مهاراتك ومحطاتك المكتملة وإنجازاتك في لوحة واحدة واضحة.",
+    growLead: "تابع خارطة تعلمك وتطور مهاراتك ومحطاتك المكتملة وإنجازاتك في لوحة واحدة واضحة.",
   },
 }
 
@@ -84,7 +84,7 @@ export function LearningJourneySection({ lang, onStartJourney }: { lang: Languag
   ]
 
   return (
-    <section className="public-section learning-journey-section" id="how-it-works" aria-labelledby="learning-journey-title">
+    <section className="public-section learning-journey-section" id="your-learning-journey" aria-labelledby="learning-journey-title">
       <div className="section-heading">
         <span className="section-kicker">{t.kicker}</span>
         <h2 id="learning-journey-title">{t.title}</h2>
