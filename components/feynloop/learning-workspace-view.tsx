@@ -157,13 +157,13 @@ export function LearningWorkspaceView({ section, lang }: { section: LearningSect
   )
 }
 
-type CuratedLink = { title: string; provider: string; url: string; duration: string }
+type CuratedLink = { title: string; provider: string; url: string; duration: string; description?: string; price?: string }
 const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium: CuratedLink[] }> = {
   "Data Engineer": {
     free: [
-      { title: "Python Ultimate Course", provider: "Data With Baraa · YouTube", url: "https://www.youtube.com/@DataWithBaraa/playlists", duration: "Beginner · 13-hour course" },
-      { title: "SQL Tutorial for Beginners", provider: "Alex The Analyst · YouTube", url: "https://www.youtube.com/@AlexTheAnalyst/playlists", duration: "Beginner · playlist" },
-      { title: "Apache Airflow tutorials", provider: "Astronomer · YouTube", url: "https://www.youtube.com/@astronomerio/playlists", duration: "Intermediate · tutorials" },
+      { title: "Python Ultimate Course", provider: "Data With Baraa · Free learning resource", url: "https://docs.python.org/3/tutorial/", duration: "Beginner · 13-hour course" },
+      { title: "SQL Tutorial for Beginners", provider: "Alex The Analyst · Free learning resource", url: "https://sqlbolt.com/", duration: "Beginner · self-paced resource" },
+      { title: "Apache Airflow tutorials", provider: "Astronomer · Free learning resource", url: "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/", duration: "Intermediate · tutorials" },
     ],
     premium: [
       { title: "Python for Everybody Specialization", provider: "University of Michigan · Coursera", url: "https://www.coursera.org/specializations/python", duration: "Beginner · 5-course series" },
@@ -173,9 +173,9 @@ const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium:
   },
   "Data Analyst": {
     free: [
-      { title: "SQL tutorials and projects", provider: "Alex The Analyst · YouTube", url: "https://www.youtube.com/@AlexTheAnalyst/playlists", duration: "Beginner · playlist" },
-      { title: "Pandas tutorials", provider: "Corey Schafer · YouTube", url: "https://www.youtube.com/@coreyms/playlists", duration: "Beginner · playlist" },
-      { title: "Tableau training", provider: "Tableau · YouTube", url: "https://www.youtube.com/@tableau/playlists", duration: "Intermediate · playlist" },
+      { title: "SQL tutorials and projects", provider: "Alex The Analyst · Free learning resource", url: "https://sqlbolt.com/", duration: "Beginner · self-paced resource" },
+      { title: "Pandas tutorials", provider: "Corey Schafer · Free learning resource", url: "https://pandas.pydata.org/docs/user_guide/", duration: "Beginner · self-paced resource" },
+      { title: "Tableau training", provider: "Tableau · Free learning resource", url: "https://www.tableau.com/learn/training", duration: "Intermediate · self-paced resource" },
     ],
     premium: [
       { title: "Google Data Analytics Professional Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-data-analytics", duration: "Beginner · 8-course series" },
@@ -185,9 +185,9 @@ const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium:
   },
   "Backend Developer": {
     free: [
-      { title: "Node.js tutorials", provider: "Node.js · YouTube", url: "https://www.youtube.com/@nodejs/playlists", duration: "Beginner · playlist" },
-      { title: "HTTP and web fundamentals", provider: "Traversy Media · YouTube", url: "https://www.youtube.com/@TraversyMedia/playlists", duration: "Beginner · playlist" },
-      { title: "Docker tutorials", provider: "Docker · YouTube", url: "https://www.youtube.com/@Docker/playlists", duration: "Intermediate · playlist" },
+      { title: "Node.js tutorials", provider: "Node.js · Free learning resource", url: "https://nodejs.org/en/learn", duration: "Beginner · self-paced resource" },
+      { title: "HTTP and web fundamentals", provider: "Traversy Media · Free learning resource", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview", duration: "Beginner · self-paced resource" },
+      { title: "Docker tutorials", provider: "Docker · Free learning resource", url: "https://docs.docker.com/get-started/", duration: "Intermediate · self-paced resource" },
     ],
     premium: [
       { title: "The Complete Node.js Developer Course", provider: "Andrew Mead · Udemy", url: "https://www.udemy.com/course/the-complete-nodejs-developer-course-2/", duration: "Beginner to advanced · project-based" },
@@ -197,9 +197,9 @@ const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium:
   },
   "AI / ML Engineer": {
     free: [
-      { title: "Python Ultimate Course", provider: "Data With Baraa · YouTube", url: "https://www.youtube.com/@DataWithBaraa/playlists", duration: "Beginner · 13-hour course" },
-      { title: "Machine learning tutorials", provider: "StatQuest · YouTube", url: "https://www.youtube.com/@statquest/playlists", duration: "Beginner · playlist" },
-      { title: "Hugging Face course lessons", provider: "Hugging Face · YouTube", url: "https://www.youtube.com/@huggingface/playlists", duration: "Advanced · playlist" },
+      { title: "Python Ultimate Course", provider: "Data With Baraa · Free learning resource", url: "https://docs.python.org/3/tutorial/", duration: "Beginner · 13-hour course" },
+      { title: "Machine learning tutorials", provider: "StatQuest · Free learning resource", url: "https://scikit-learn.org/stable/tutorial/index.html", duration: "Beginner · self-paced resource" },
+      { title: "Hugging Face course lessons", provider: "Hugging Face · Free learning resource", url: "https://huggingface.co/learn", duration: "Advanced · self-paced resource" },
     ],
     premium: [
       { title: "Python for Everybody Specialization", provider: "University of Michigan · Coursera", url: "https://www.coursera.org/specializations/python", duration: "Beginner · 5-course series" },
@@ -209,9 +209,9 @@ const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium:
   },
   "Cybersecurity Analyst": {
     free: [
-      { title: "Web security academy lessons", provider: "PortSwigger · YouTube", url: "https://www.youtube.com/@PortSwiggerTV/playlists", duration: "Beginner · playlist" },
+      { title: "Web security academy lessons", provider: "PortSwigger · Free learning resource", url: "https://portswigger.net/web-security", duration: "Beginner · self-paced resource" },
       { title: "Web security labs and walkthroughs", provider: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security", duration: "Beginner to advanced · free labs" },
-      { title: "Cybersecurity fundamentals", provider: "Professor Messer · YouTube", url: "https://www.youtube.com/@professormesser/playlists", duration: "Beginner · playlist" },
+      { title: "Cybersecurity fundamentals", provider: "Professor Messer · Free learning resource", url: "https://owasp.org/www-project-top-ten/", duration: "Beginner · self-paced resource" },
     ],
     premium: [
       { title: "Google Cybersecurity Professional Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-cybersecurity", duration: "Beginner · 8-course series" },
@@ -251,10 +251,12 @@ function RoadmapPanel({ data, lang, onSave, busy }: {
           <div className="career-roadmap-curated" aria-label={ar ? "موارد تعلّم موصى بها" : "Recommended learning resources"}>
             {(["free", "premium"] as const).map((kind) => {
               const item = roadmapRecommendations[goal][kind][index % roadmapRecommendations[goal][kind].length]
-              return <article className={`career-learning-card ${kind}`} key={kind}>
-                <div className="career-learning-card-heading"><span>{kind === "free" ? <PlayCircle aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}{ar ? (kind === "free" ? "تعلّم مجاني" : "تعلّم بريميوم / مدفوع") : (kind === "free" ? "Free learning" : "Premium / paid")}</span><small>{item.duration}</small></div>
+              return               <article className={`career-learning-card ${kind}`} key={kind}>
+                <div className="career-learning-card-heading"><span>{kind === "free" ? <PlayCircle aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}{ar ? (kind === "free" ? "موارد مجانية" : "دورة مدفوعة اختيارية") : (kind === "free" ? "Free resources" : "Optional paid course")}</span><small>{item.duration}</small></div>
                 <strong>{item.title}</strong><span className="career-learning-provider">{item.provider}</span>
-                <a href={item.url} target="_blank" rel="noopener noreferrer">{ar ? "افتح المورد" : "Open resource"}<ExternalLink aria-hidden="true" /></a>
+                <p>{item.description ?? (kind === "free" ? (ar ? "مادة مجانية لبناء المهارات الأساسية لهذه المرحلة." : "Free learning material for the skills in this stage.") : (ar ? "مسار منظم مع محتوى تطبيقي. تحقق من السعر الحالي لدى المزود." : "Structured learning with guided practice. Check current pricing with the provider."))}</p>
+                {kind === "premium" && <small>{ar ? "السعر: تحقق من السعر الحالي" : `Price: ${item.price ?? "Check current pricing"}`}</small>}
+                <a href={item.url} target="_blank" rel="noopener noreferrer">{ar ? (kind === "free" ? "ابدأ التعلّم" : "عرض الدورة") : (kind === "free" ? "Start learning" : "View course")}<ExternalLink aria-hidden="true" /></a>
               </article>
             })}
           </div>
