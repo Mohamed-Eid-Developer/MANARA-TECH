@@ -3,10 +3,10 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "MANARA TEC — Career learning and development",
-  description: "Explore career directions, build in-demand skills, and follow a personalized learning roadmap with MANARA TEC.",
-  openGraph: { title: "MANARA TEC — Career learning and development", description: "Explore career paths, understand your skill gaps, and build a focused learning roadmap with MANARA TEC.", siteName: "MANARA TEC", type: "website" },
-  applicationName: "MANARA TEC",
+  title: "MANARA TECH — Career learning and development",
+  description: "Explore career directions, build in-demand skills, and follow a personalized learning roadmap with MANARA TECH.",
+  openGraph: { title: "MANARA TECH — Career learning and development", description: "Explore career paths, understand your skill gaps, and build a focused learning roadmap with MANARA TECH.", siteName: "MANARA TECH", type: "website" },
+  applicationName: "MANARA TECH",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 }
 

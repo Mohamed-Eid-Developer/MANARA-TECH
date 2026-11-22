@@ -171,7 +171,7 @@ export async function changePremiumPlan(planKey: unknown, requestId: unknown): P
     const price = await ensurePlanPrice(nextPlanKey)
     const item = verified.subscription.items.data[0]
     if (!item || verified.subscription.items.data.length !== 1) {
-      return { ok: false, message: "This subscription cannot be changed from MANARA TEC. No changes were made." }
+      return { ok: false, message: "This subscription cannot be changed from MANARA TECH. No changes were made." }
     }
 
     await stripe.subscriptions.update(verified.subscription.id, {

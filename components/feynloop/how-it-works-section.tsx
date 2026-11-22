@@ -21,7 +21,7 @@ const copy = {
     title: "How It Works",
     lead: "A few thoughtful steps turn your experience into a career plan you can actually follow.",
     steps: [
-      { title: "Upload your CV", text: "Share your CV and MANARA TEC will map the skills and experience you already bring.", preview: "resume" },
+      { title: "Upload your CV", text: "Share your CV and MANARA TECH will map the skills and experience you already bring.", preview: "resume" },
       { title: "Choose your career path", text: "Select a career track and experience level to set a clear, personal destination.", preview: "path" },
       { title: "Take your skill assessment", text: "Get a personalized assessment that checks what you know—not just what your CV says.", preview: "assessment" },
       { title: "Discover your career insights", text: "Explore a detailed dashboard of your strengths, skill proficiency, and career readiness.", preview: "dashboard" },
@@ -37,10 +37,10 @@ const copy = {
   },
   ar: {
     kicker: "فصلك المهني القادم، بخطوات أوضح",
-    title: "كيف تعمل MANARA TEC؟",
+    title: "كيف تعمل MANARA TECH؟",
     lead: "خطوات بسيطة تحوّل خبراتك إلى خطة مهنية واضحة يمكنك اتباعها.",
     steps: [
-      { title: "ارفع سيرتك الذاتية", text: "أضف سيرتك الذاتية لتستخرج MANARA TEC المهارات والخبرات التي تمتلكها بالفعل.", preview: "resume" },
+      { title: "ارفع سيرتك الذاتية", text: "أضف سيرتك الذاتية لتستخرج MANARA TECH المهارات والخبرات التي تمتلكها بالفعل.", preview: "resume" },
       { title: "اختر مسارك المهني", text: "حدد المسار المهني ومستوى خبرتك لتبدأ بهدف يناسبك.", preview: "path" },
       { title: "أكمل تقييم مهاراتك", text: "أجب عن تقييم مخصص يقيس معرفتك الفعلية، وليس ما ورد في سيرتك فقط.", preview: "assessment" },
       { title: "اكتشف رؤيتك المهنية", text: "استكشف لوحة مفصلة تعرض نقاط قوتك ومستوى مهاراتك وجاهزيتك المهنية.", preview: "dashboard" },

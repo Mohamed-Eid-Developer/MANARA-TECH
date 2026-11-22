@@ -45,8 +45,8 @@ const fetchBilling = async (url: string): Promise<BillingPayload> => {
 
 const copy = {
   en: {
-    back: "Back to MANARA TEC", eyebrow: "MANARA TEC PREMIUM", title: "A clearer path, at your pace.",
-    intro: "Choose how often you’d like to be billed. Every option includes the same MANARA TEC Premium membership.",
+    back: "Back to MANARA TECH", eyebrow: "MANARA TECH PREMIUM", title: "A clearer path, at your pace.",
+    intro: "Choose how often you’d like to be billed. Every option includes the same MANARA TECH Premium membership.",
     test: "Test mode — no real charges. Premium only activates after a verified Stripe subscription event.",
     live: "Live billing is enabled for this account.", liveDisabled: "Live payments are intentionally disabled. Test checkout remains the only supported mode until a real account is configured.",
     unavailable: "Stripe isn’t available in this environment. No checkout or Premium access will be simulated.",
@@ -56,15 +56,15 @@ const copy = {
     trustTitle: "Simple, secure billing", trustText: "Checkout is hosted by Stripe. Plan changes and cancellations are only reflected after Stripe confirms them.",
     accountTitle: "Your membership", free: "Free plan", active: "Premium active", pending: "Payment confirmation pending", pastDue: "Payment needs attention", fixPayment: "Fix payment", canceled: "Membership ended", canceledAt: "Cancellation scheduled",
     renews: "Current period ends", account: "Signed in as", manage: "Manage billing", cancel: "Cancel at period end", signOut: "Sign out",
-    authTitle: "Sign in to manage Premium", authIntro: "Your subscription is tied to your MANARA TEC account.", signIn: "Sign in", createAccount: "Create account", name: "Name", email: "Email", password: "Password", passwordHint: "Use at least 8 characters.", submitSignIn: "Sign in", submitSignUp: "Create account", switchToSignUp: "New to MANARA TEC? Create an account", switchToSignIn: "Already have an account? Sign in", authSuccess: "Account verified.", loading: "Checking your account…",
+    authTitle: "Sign in to manage Premium", authIntro: "Your subscription is tied to your MANARA TECH account.", signIn: "Sign in", createAccount: "Create account", name: "Name", email: "Email", password: "Password", passwordHint: "Use at least 8 characters.", submitSignIn: "Sign in", submitSignUp: "Create account", switchToSignUp: "New to MANARA TECH? Create an account", switchToSignIn: "Already have an account? Sign in", authSuccess: "Account verified.", loading: "Checking your account…",
     actionError: "The billing action could not be completed.", portalError: "The Stripe billing portal is not configured yet.", noStatus: "Billing status is temporarily unavailable. Please try again.",
     returned: "You’ve returned from checkout. Premium will unlock only after Stripe verifies the subscription.", cancelledCheckout: "Checkout was cancelled. No subscription was created.",
     footer: "One membership. Three billing schedules. No access is granted from a browser redirect alone.",
     monthSuffix: "/ month", sixMonthSuffix: "/ every 6 months", yearSuffix: "/ year", currency: "EGP",
   },
   ar: {
-    back: "العودة إلى MANARA TEC", eyebrow: "MANARA TEC بريميوم", title: "مسار أوضح، بإيقاعك.",
-    intro: "اختر دورية الدفع المناسبة لك. جميع الخيارات تمنح عضوية MANARA TEC بريميوم نفسها.",
+    back: "العودة إلى MANARA TECH", eyebrow: "MANARA TECH بريميوم", title: "مسار أوضح، بإيقاعك.",
+    intro: "اختر دورية الدفع المناسبة لك. جميع الخيارات تمنح عضوية MANARA TECH بريميوم نفسها.",
     test: "وضع الاختبار — لا توجد مدفوعات فعلية. لا تُفعّل بريميوم إلا بعد تأكيد اشتراك Stripe موثّق.",
     live: "الفوترة الفعلية مفعّلة لهذا الحساب.", liveDisabled: "المدفوعات الفعلية معطّلة عمداً. سيظل الاختبار الخيار الوحيد حتى إعداد حساب فعلي.",
     unavailable: "Stripe غير متاح في هذه البيئة. لن نحاكي عملية الدفع أو تفعيل بريميوم.",
@@ -74,7 +74,7 @@ const copy = {
     trustTitle: "فوترة آمنة وواضحة", trustText: "تتم عملية الدفع عبر Stripe. لا يظهر تغيير الخطة أو الإلغاء إلا بعد تأكيد Stripe.",
     accountTitle: "عضويتك", free: "الخطة المجانية", active: "بريميوم مفعّلة", pending: "بانتظار تأكيد الدفع", pastDue: "تحتاج الدفعة إلى متابعة", fixPayment: "معالجة الدفع", canceled: "انتهت العضوية", canceledAt: "تم جدولة الإلغاء",
     renews: "نهاية الفترة الحالية", account: "مسجل الدخول باسم", manage: "إدارة الفوترة", cancel: "إلغاء عند نهاية الفترة", signOut: "تسجيل الخروج",
-    authTitle: "سجّل الدخول لإدارة بريميوم", authIntro: "يرتبط اشتراكك بحسابك في MANARA TEC.", signIn: "تسجيل الدخول", createAccount: "إنشاء حساب", name: "الاسم", email: "البريد الإلكتروني", password: "كلمة المرور", passwordHint: "استخدم ٨ أحرف على الأقل.", submitSignIn: "تسجيل الدخول", submitSignUp: "إنشاء حساب", switchToSignUp: "جديد في MANARA TEC؟ أنشئ حساباً", switchToSignIn: "لديك حساب بالفعل؟ سجّل الدخول", authSuccess: "تم التحقق من الحساب.", loading: "جارٍ التحقق من حسابك…",
+    authTitle: "سجّل الدخول لإدارة بريميوم", authIntro: "يرتبط اشتراكك بحسابك في MANARA TECH.", signIn: "تسجيل الدخول", createAccount: "إنشاء حساب", name: "الاسم", email: "البريد الإلكتروني", password: "كلمة المرور", passwordHint: "استخدم ٨ أحرف على الأقل.", submitSignIn: "تسجيل الدخول", submitSignUp: "إنشاء حساب", switchToSignUp: "جديد في MANARA TECH؟ أنشئ حساباً", switchToSignIn: "لديك حساب بالفعل؟ سجّل الدخول", authSuccess: "تم التحقق من الحساب.", loading: "جارٍ التحقق من حسابك…",
     actionError: "تعذّر إكمال إجراء الفوترة.", portalError: "لم يتم إعداد بوابة فوترة Stripe بعد.", noStatus: "حالة الفوترة غير متاحة مؤقتاً. حاول مجدداً.",
     returned: "عدت من صفحة الدفع. لن تُفعّل بريميوم إلا بعد تحقق Stripe من الاشتراك.", cancelledCheckout: "أُلغيت عملية الدفع ولم يُنشأ اشتراك.",
     footer: "عضوية واحدة، وثلاث دوريات دفع. لا تُفعّل العضوية اعتماداً على إعادة التوجيه وحدها.",
@@ -260,9 +260,9 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
   return (
     <main className="premium-page" lang={language} dir={ar ? "rtl" : "ltr"}>
       <header className="premium-header">
-        <Link href="/" className="premium-brand" aria-label="MANARA TEC home">
+        <Link href="/" className="premium-brand" aria-label="MANARA TECH home">
           <span className="brand-mark" aria-hidden="true"><Image src="/manara-symbol.svg" alt="" width={32} height={32} /></span>
-          <span className="brand-name">MANARA TEC</span>
+          <span className="brand-name">MANARA TECH</span>
         </Link>
         <div className="premium-header-actions">
           <button className="premium-language" onClick={() => setLanguage(ar ? "en" : "ar")} aria-label={ar ? "Switch language to English" : "التبديل إلى العربية"}>
@@ -405,7 +405,7 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
       {notice && !data && <div className="premium-error-note" role="status">{notice}</div>}
       {isLoading && <p className="premium-loading" role="status"><LoaderCircle className="premium-spinner" size={15} />{t.loading}</p>}
 
-      <footer className="premium-footer"><span>{t.footer}</span><Link href="/">{ar ? "الرئيسية" : "MANARA TEC home"}<ArrowRight size={14} /></Link></footer>
+      <footer className="premium-footer"><span>{t.footer}</span><Link href="/">{ar ? "الرئيسية" : "MANARA TECH home"}<ArrowRight size={14} /></Link></footer>
     </main>
   )
 }

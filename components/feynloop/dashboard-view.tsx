@@ -83,7 +83,7 @@ export function DashboardView({ lang, xp, streak, onNavigate, onChallenge }: {
       </div>
 
       <section className="leaderboard-peek">
-        <div className="leaderboard-copy"><span className="leader-icon"><Trophy size={19} /></span><div><p className="eyebrow">{ar ? "مجتمع MANARA TEC" : "MANARA TEC COMMUNITY"}</p><h2>{ar ? "أنت في المركز ١٢ هذا الأسبوع" : "You’re #12 on this week’s board"}</h2><p>{ar ? "تحتاج إلى ١٢٠ نقطة فقط لتصل إلى المركز التالي. التعلّم هو الفوز الحقيقي." : "Only 120 XP to the next spot. Learning is the real win."}</p></div></div>
+        <div className="leaderboard-copy"><span className="leader-icon"><Trophy size={19} /></span><div><p className="eyebrow">{ar ? "مجتمع MANARA TECH" : "MANARA TECH COMMUNITY"}</p><h2>{ar ? "أنت في المركز ١٢ هذا الأسبوع" : "You’re #12 on this week’s board"}</h2><p>{ar ? "تحتاج إلى ١٢٠ نقطة فقط لتصل إلى المركز التالي. التعلّم هو الفوز الحقيقي." : "Only 120 XP to the next spot. Learning is the real win."}</p></div></div>
         <button className="button button-outline" onClick={() => onNavigate("leaderboard")}>{ar ? "لوحة المتصدرين" : "Open leaderboard"}<ArrowUpRight size={16} /></button>
       </section>
     </div>
