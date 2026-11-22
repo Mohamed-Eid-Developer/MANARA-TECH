@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 import {
   ArrowRight, Bell, Braces, BriefcaseBusiness, Check, Activity, ChevronDown,
@@ -202,7 +203,7 @@ export function CareerDashboardPreview({ lang }: { lang: Language }) {
   return (
     <div className="platform-preview career-preview" role="region" aria-label={copy.title}>
       <div className="career-preview-topbar">
-        <div className="career-preview-brand"><span className="preview-brand-mark" aria-hidden="true"><i /><i /><i /></span><strong>MANARA TEC</strong><span className="career-brand-divider" /><span>{copy.title}</span></div>
+        <div className="career-preview-brand"><span className="preview-brand-mark" aria-hidden="true"><Image src="/manara-symbol.svg" alt="" width={36} height={36} /></span><strong>MANARA TEC</strong><span className="career-brand-divider" /><span>{copy.title}</span></div>
         <div className="career-preview-actions"><span className="career-live-status"><i />{copy.updated}</span><span className="career-toolbar-icon" aria-hidden="true"><Search /></span><span className="career-toolbar-icon" aria-hidden="true"><Bell /></span><span className="career-avatar" aria-label={copy.profile}>M</span></div>
       </div>
       <div className="career-preview-shell">

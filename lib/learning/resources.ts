@@ -139,7 +139,7 @@ export const LEARNING_RESOURCES: LearningResource[] = [
     premium: true,
     url: "https://huggingface.co/learn",
     title: { en: "Explore modern language models", ar: "استكشف نماذج اللغة الحديثة" },
-    description: { en: "Follow guided material on transformers, datasets, and model use.", ar: "اتبع مواداً موجهة حول Transformers ومجموعات البيانات واستخدام النماذج." },
+    description: { en: "Follow guided material on transformers, datasets, and model use.", ar: "اتبع مواداً تعليمية حول Transformers ومجموعات البيانات واستخدام النماذج." },
   },
   {
     id: "owasp-top-ten",
