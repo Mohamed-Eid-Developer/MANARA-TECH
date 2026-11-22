@@ -1,5 +1,5 @@
 import { generateText, Output } from "ai"
-import { desc, eq } from "drizzle-orm"
+import { and, desc, eq, ne } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { careerAssessmentResults } from "@/lib/db/schema"
 import { getAuthenticatedUser } from "@/lib/auth/server"
@@ -300,7 +300,7 @@ export async function GET() {
   try {
     const results = await db.select({ id: careerAssessmentResults.id, role: careerAssessmentResults.role, level: careerAssessmentResults.level, result: careerAssessmentResults.result, createdAt: careerAssessmentResults.createdAt })
       .from(careerAssessmentResults)
-      .where(eq(careerAssessmentResults.userId, user.id))
+      .where(and(eq(careerAssessmentResults.userId, user.id), ne(careerAssessmentResults.role, "__career_discovery__")))
       .orderBy(desc(careerAssessmentResults.createdAt))
       .limit(20)
     return Response.json({ results }, { headers: { "Cache-Control": "private, no-store" } })

@@ -28,7 +28,7 @@ const copy = {
     lead: "Start with a career question or a role in mind. Explore each stage of the shared learning journey, from a first direction to visible progress.",
     choicesLabel: "CHOOSE YOUR STARTING POINT",
     choices: [
-      { id: "discover" as const, eyebrow: "FOR THE CURIOUS", title: "Discover My Path", text: "Explore a few career directions with a short, clearly labeled demo assessment.", action: "Start with discovery" },
+      { id: "discover" as const, eyebrow: "FOR THE CURIOUS", title: "Discover My Path", text: "Explore career directions through an interest assessment and short, practical challenges.", action: "Start with discovery" },
       { id: "analyze" as const, eyebrow: "FOR THE FOCUSED", title: "Analyze My Career", text: "Already have a target role? Skip discovery and start with your CV and skills.", action: "Start with my role" },
     ],
     bridge: "Both starting points lead into the same skill assessment, learning resources, projects, and progress tools.",
@@ -96,7 +96,7 @@ const copy = {
     lead: "ابدأ بسؤال مهني أو بدور مستهدف. استكشف مراحل رحلة التعلّم المشتركة، من تحديد الاتجاه إلى متابعة التقدم.",
     choicesLabel: "اختر نقطة البداية",
     choices: [
-      { id: "discover" as const, eyebrow: "لمن يبحث عن اتجاه", title: "اكتشف مساري", text: "استكشف بعض المسارات المهنية عبر تقييم توضيحي قصير ومعلن بوضوح.", action: "ابدأ بالاكتشاف" },
+      { id: "discover" as const, eyebrow: "لمن يبحث عن اتجاه", title: "اكتشف مساري", text: "استكشف المسارات المهنية عبر تقييم للاهتمامات وتحديات عملية قصيرة.", action: "ابدأ بالاكتشاف" },
       { id: "analyze" as const, eyebrow: "لمن لديه هدف", title: "حلّل مساري المهني", text: "هل حددت دوراً مستهدفاً؟ تجاوز الاكتشاف وابدأ بسيرتك ومهاراتك.", action: "ابدأ بدوري المستهدف" },
     ],
     bridge: "تصل نقطتا البداية إلى تقييم المهارات نفسه، وموارد التعلّم والمشاريع وأدوات متابعة التقدم.",
