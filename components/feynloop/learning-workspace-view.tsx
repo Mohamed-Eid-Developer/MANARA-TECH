@@ -79,6 +79,8 @@ const roleLabels: Record<Language, Record<CareerRole, string>> = {
     "Backend Developer": "مطور خلفية",
     "AI / ML Engineer": "مهندس ذكاء اصطناعي وتعلّم آلة",
     "Cybersecurity Analyst": "محلل أمن سيبراني",
+    "Frontend Developer": "مطور واجهات أمامية",
+    "UI/UX Designer": "مصمم واجهة وتجربة المستخدم",
   },
 }
 
@@ -217,6 +219,28 @@ const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium:
       { title: "Google Cybersecurity Professional Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-cybersecurity", duration: "Beginner · 8-course series" },
       { title: "CompTIA Security+ (SY0-701) Complete Course", provider: "Jason Dion · Udemy", url: "https://www.udemy.com/course/securityplus/", duration: "Beginner · exam preparation" },
       { title: "IBM Cybersecurity Analyst Professional Certificate", provider: "IBM · Coursera", url: "https://www.coursera.org/professional-certificates/ibm-cybersecurity-analyst", duration: "Beginner · 8-course series" },
+    ],
+  },
+  "Frontend Developer": {
+    free: [
+      { title: "Build your first web page", provider: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web", duration: "Beginner · guided lessons" },
+      { title: "Learn responsive design", provider: "web.dev", url: "https://web.dev/learn/design/", duration: "Beginner · self-paced" },
+      { title: "Web accessibility basics", provider: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/docs/Learn/Accessibility", duration: "Beginner · guided lessons" },
+    ],
+    premium: [
+      { title: "Meta Front-End Developer Certificate", provider: "Meta · Coursera", url: "https://www.coursera.org/professional-certificates/meta-front-end-developer", duration: "Beginner · course series" },
+      { title: "Frontend development path", provider: "Scrimba", url: "https://scrimba.com/learn/frontend", duration: "Beginner · project-based" },
+    ],
+  },
+  "UI/UX Designer": {
+    free: [
+      { title: "Introduction to user experience", provider: "Nielsen Norman Group", url: "https://www.nngroup.com/articles/definition-user-experience/", duration: "Beginner · article" },
+      { title: "Journey mapping fundamentals", provider: "Nielsen Norman Group", url: "https://www.nngroup.com/articles/journey-mapping-101/", duration: "Beginner · article" },
+      { title: "Accessibility fundamentals", provider: "W3C WAI", url: "https://www.w3.org/WAI/fundamentals/accessibility-intro/", duration: "Beginner · guided resource" },
+    ],
+    premium: [
+      { title: "Google UX Design Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-ux-design", duration: "Beginner · course series" },
+      { title: "Design thinking and UX practice", provider: "Interaction Design Foundation", url: "https://www.interaction-design.org/courses", duration: "Beginner · course library" },
     ],
   },
 }
