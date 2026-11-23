@@ -5,7 +5,7 @@ import useSWR from "swr"
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, CircleHelp, Compass, Rocket, Sparkles, Target } from "lucide-react"
 import type { Language } from "./types"
 
-const questionSet = {
+export const questionSet = {
   en: [
     { group: "Interests", title: "Which kind of work makes you lose track of time?", options: ["Finding patterns in numbers and information", "Building tools that make life easier", "Understanding how people think and make decisions", "Protecting systems and solving security puzzles"] },
     { group: "Strengths", title: "What do people usually ask you for help with?", options: ["Making sense of confusing information", "Fixing technical problems step by step", "Explaining complex ideas simply", "Spotting details others tend to miss"] },
