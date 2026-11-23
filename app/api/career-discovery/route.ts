@@ -4,92 +4,124 @@ import { z } from "zod"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
 import { careerDiscoveryAssessments } from "@/lib/db/schema"
-import { CAREER_SCORE_WEIGHTS, DISCOVERY_TRACKS, PERSONALITY_AFFINITY } from "@/components/feynloop/career-discovery-data"
+import { DISCOVERY_TRACKS, PERSONALITY_QUESTIONS, scoreAssessment } from "@/components/feynloop/career-discovery-data"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 const progressSchema = z.object({
-  phase: z.enum(["personality", "practical", "summary"]),
+  phase: z.enum(["assessment", "summary"]),
   answers: z.object({
-    personality: z.array(z.number().int().min(0).max(3)).max(5),
-    practical: z.record(z.string().max(80), z.number().int().min(0).max(3)).refine((items) => Object.keys(items).length <= 20),
+    version: z.literal(2),
+    currentQuestion: z.number().int().min(0).max(11),
+    personality: z.array(z.number().int().min(0).max(3)).max(7),
+    practical: z.record(z.string().max(80), z.number().int().min(0).max(3)).refine((items) => {
+      const validRoles = new Set<string>(DISCOVERY_TRACKS.map((track) => track.id))
+      const keys = Object.keys(items)
+      return keys.length <= DISCOVERY_TRACKS.length && keys.every((key) => validRoles.has(key))
+    }),
   }),
   completed: z.boolean().optional(),
 })
 
-function scoreAnswers(personality: number[], practical: Record<string, number>) {
-  return Object.fromEntries(DISCOVERY_TRACKS.map((track, trackIndex) => {
-    const personalityPoints = personality.reduce((sum, answer, questionIndex) => {
-      const affinity = PERSONALITY_AFFINITY[trackIndex][questionIndex]
-      return sum + (affinity === answer ? 1 : affinity === (answer + 1) % 4 ? 0.5 : 0)
-    }, 0)
-    const personalityScore = Math.round((personalityPoints / personality.length) * 100) || 0
-    const practicalCorrect = track.questions.reduce((sum, question, questionIndex) => sum + (practical[`${track.id}:${questionIndex}`] === question.answer ? 1 : 0), 0)
-    const practicalScore = Math.round((practicalCorrect / track.questions.length) * 100)
-    return {
-      role: track.id,
-      personality: personalityScore,
-      practical: practicalScore,
-      compatibility: Math.round(personalityScore * CAREER_SCORE_WEIGHTS.personality + practicalScore * CAREER_SCORE_WEIGHTS.practical),
-    }
-  }).sort((first, second) => second.compatibility - first.compatibility).map((score) => [score.role, score]))
+const privateHeaders = { "Cache-Control": "private, no-store" }
+
+function hasSameOrigin(request: Request) {
+  const origin = request.headers.get("origin")
+  if (!origin) return false
+  try {
+    return new URL(origin).origin === new URL(request.url).origin
+  } catch {
+    return false
+  }
+}
+
+function isCompleteAssessment(personality: number[], practical: Record<string, number>) {
+  return personality.length === PERSONALITY_QUESTIONS.length &&
+    DISCOVERY_TRACKS.every((track) => Number.isInteger(practical[track.id]))
 }
 
 export async function GET() {
-  const user = await getAuthenticatedUser()
-  if (!user) return NextResponse.json({ authenticated: false, progress: null }, { headers: { "Cache-Control": "private, no-store" } })
   try {
-    const [progress] = await db.select({ phase: careerDiscoveryAssessments.phase, answers: careerDiscoveryAssessments.answers, scores: careerDiscoveryAssessments.scores })
-      .from(careerDiscoveryAssessments)
+    const user = await getAuthenticatedUser()
+    if (!user) return NextResponse.json({ authenticated: false, progress: null }, { headers: privateHeaders })
+    const [progress] = await db.select({
+      phase: careerDiscoveryAssessments.phase,
+      answers: careerDiscoveryAssessments.answers,
+      scores: careerDiscoveryAssessments.scores,
+      completedAt: careerDiscoveryAssessments.completedAt,
+    }).from(careerDiscoveryAssessments)
       .where(eq(careerDiscoveryAssessments.userId, user.id))
       .limit(1)
-    return NextResponse.json({ authenticated: true, progress: progress ?? null }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
-    return NextResponse.json({ error: "Assessment progress is temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } })
+    return NextResponse.json({ authenticated: true, progress: progress ?? null }, { headers: privateHeaders })
+  } catch (error) {
+    console.error("[api/career-discovery] Progress retrieval failed", error instanceof Error ? error.message : "Unknown error")
+    return NextResponse.json({ error: "Assessment progress is temporarily unavailable." }, { status: 503, headers: privateHeaders })
   }
 }
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
+  if (!hasSameOrigin(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403, headers: privateHeaders })
+
+  let user: Awaited<ReturnType<typeof getAuthenticatedUser>>
   try {
-    if (new URL(origin).origin !== new URL(request.url).origin) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
-  } catch {
-    return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
+    user = await getAuthenticatedUser()
+  } catch (error) {
+    console.error("[api/career-discovery] Session lookup failed", error instanceof Error ? error.message : "Unknown error")
+    return NextResponse.json({ error: "Your session could not be verified. Please sign in again." }, { status: 503, headers: privateHeaders })
   }
-  const user = await getAuthenticatedUser()
-  if (!user) return NextResponse.json({ ok: true, saved: false })
+  if (!user) return NextResponse.json({ ok: true, saved: false, authenticated: false }, { headers: privateHeaders })
+
   const body = await request.json().catch(() => null)
   const parsed = progressSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: "The assessment progress could not be validated." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: "The assessment progress could not be validated." }, { status: 400, headers: privateHeaders })
 
   const { phase, answers, completed } = parsed.data
-  const allPracticalAnswered = DISCOVERY_TRACKS.every((track) => track.questions.every((_, index) => answers.practical[`${track.id}:${index}`] !== undefined))
   const isComplete = Boolean(completed)
-  if (isComplete && (answers.personality.length !== 5 || !allPracticalAnswered || phase !== "summary")) {
-    return NextResponse.json({ error: "Complete both assessment phases before generating recommendations." }, { status: 400 })
+  if (isComplete && (phase !== "summary" || !isCompleteAssessment(answers.personality, answers.practical))) {
+    return NextResponse.json({ error: "Complete all 12 assessment questions before generating recommendations." }, { status: 400, headers: privateHeaders })
+  }
+  if (phase === "summary" && !isComplete) {
+    return NextResponse.json({ error: "The assessment is not complete yet." }, { status: 400, headers: privateHeaders })
   }
 
+  const scores: Record<string, unknown> = isComplete
+    ? Object.fromEntries(scoreAssessment(answers.personality, answers.practical).map((score) => [score.role, score]))
+    : {}
+
   try {
+    const [previous] = await db.select().from(careerDiscoveryAssessments)
+      .where(eq(careerDiscoveryAssessments.userId, user.id))
+      .limit(1)
+    const previousAnswers = previous?.answers
+    const existingLegacy = previousAnswers?.legacy
+    const legacy = previous && previousAnswers?.version !== 2
+      ? { phase: previous.phase, answers: previous.answers, scores: previous.scores, completedAt: previous.completedAt }
+      : existingLegacy
+    const storedAnswers = legacy ? { ...answers, legacy } : answers
     const [saved] = await db.insert(careerDiscoveryAssessments).values({
       userId: user.id,
       phase,
-      answers,
-      scores: isComplete ? scoreAnswers(answers.personality, answers.practical) : {},
+      answers: storedAnswers,
+      scores,
       completedAt: isComplete ? new Date() : null,
     }).onConflictDoUpdate({
       target: careerDiscoveryAssessments.userId,
       set: {
         phase,
-        answers,
-        scores: isComplete ? scoreAnswers(answers.personality, answers.practical) : {},
+        answers: storedAnswers,
+        scores,
         completedAt: isComplete ? new Date() : null,
         updatedAt: new Date(),
       },
     }).returning({ id: careerDiscoveryAssessments.id })
-    return NextResponse.json({ ok: true, saved: true, id: saved.id })
-  } catch {
-    return NextResponse.json({ error: "Your assessment progress could not be saved." }, { status: 503 })
+    return NextResponse.json({ ok: true, saved: true, authenticated: true, id: saved.id }, { headers: privateHeaders })
+  } catch (error) {
+    const code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined
+    console.error("[api/career-discovery] Progress save failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      code: typeof code === "string" ? code : "unknown",
+    })
+    return NextResponse.json({ error: "Your assessment progress could not be saved." }, { status: 503, headers: privateHeaders })
   }
 }

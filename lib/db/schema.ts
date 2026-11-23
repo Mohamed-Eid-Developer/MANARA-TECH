@@ -48,7 +48,7 @@ export const careerDiscoveryAssessments = pgTable("career_discovery_assessments"
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id").notNull().unique(),
   phase: text("phase").notNull().default("personality"),
-  answers: jsonb("answers").$type<{ personality: number[]; practical: Record<string, number> }>().notNull().default(sql`'{}'::jsonb`),
+  answers: jsonb("answers").$type<{ version?: number; currentQuestion?: number; personality: number[]; practical: Record<string, number>; legacy?: Record<string, unknown> }>().notNull().default(sql`'{}'::jsonb`),
   scores: jsonb("scores").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
   completedAt: timestamp("completed_at", { withTimezone: true, mode: "date" }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),

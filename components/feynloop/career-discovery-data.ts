@@ -1,80 +1,184 @@
+export type LocalizedText = { en: string; ar: string }
+
+export type PersonalityQuestion = {
+  id: string
+  kind: "personality"
+  personalityIndex: number
+  group: LocalizedText
+  prompt: LocalizedText
+  options: { en: readonly string[]; ar: readonly string[] }
+}
+
+export type PracticalQuestion = {
+  id: string
+  kind: "practical"
+  trackId: string
+  prompt: LocalizedText
+  dataTable?: LocalizedText
+  options: { en: readonly string[]; ar: readonly string[] }
+  answer: number
+  skill: LocalizedText
+}
+
+export type AssessmentQuestion = PersonalityQuestion | PracticalQuestion
+
+export const PERSONALITY_QUESTIONS: PersonalityQuestion[] = [
+  {
+    id: "unfamiliar-problem", kind: "personality", personalityIndex: 0,
+    group: { en: "Problem solving", ar: "حل المشكلات" },
+    prompt: { en: "You are given an unfamiliar problem with no clear instructions. What do you do first?", ar: "واجهت مشكلة غير مألوفة دون تعليمات واضحة. ما أول ما تفعله؟" },
+    options: {
+      en: ["Gather facts and look for a pattern", "Break it into small steps and test one", "Sketch a few possible approaches", "Map the parts and how they connect"],
+      ar: ["أجمع الحقائق وأبحث عن نمط", "أقسمها إلى خطوات صغيرة وأختبر إحداها", "أرسم عدة طرق ممكنة", "أحدد الأجزاء وكيفية ترابطها"],
+    },
+  },
+  {
+    id: "priorities", kind: "personality", personalityIndex: 1,
+    group: { en: "Planning", ar: "التخطيط" },
+    prompt: { en: "Three tasks are due today. How do you decide what to do first?", ar: "لديك ثلاث مهام موعدها اليوم. كيف تقرر أيها تبدأ بها؟" },
+    options: {
+      en: ["Compare urgency and likely impact", "Check which task blocks the others", "Ask the people affected what they need first", "Make a short checklist and track each task"],
+      ar: ["أقارن بين الاستعجال والأثر المتوقع", "أتحقق من المهمة التي تعطل المهام الأخرى", "أسأل المتأثرين عما يحتاجونه أولاً", "أعد قائمة قصيرة وأتابع كل مهمة"],
+    },
+  },
+  {
+    id: "unexpected-results", kind: "personality", personalityIndex: 2,
+    group: { en: "Attention to detail", ar: "الانتباه للتفاصيل" },
+    prompt: { en: "A project result looks wrong just before you share it. What is your first response?", ar: "بدت نتيجة مشروعك غير صحيحة قبل مشاركتها بقليل. ما أول تصرف لك؟" },
+    options: {
+      en: ["Recheck the source information and calculations", "Repeat the steps to find where it changed", "Ask someone to review it from a fresh perspective", "Explain the uncertainty and suggest a safe next step"],
+      ar: ["أراجع مصدر المعلومات والحسابات", "أكرر الخطوات لمعرفة أين تغيرت النتيجة", "أطلب من شخص مراجعتها بنظرة جديدة", "أوضح موضع عدم اليقين وأقترح خطوة آمنة"],
+    },
+  },
+  {
+    id: "learning-tool", kind: "personality", personalityIndex: 3,
+    group: { en: "Adaptability", ar: "المرونة" },
+    prompt: { en: "You need to use a new tool to finish a task. How would you get started?", ar: "تحتاج إلى استخدام أداة جديدة لإنجاز مهمة. كيف تبدأ؟" },
+    options: {
+      en: ["Explore a small example and notice what the output means", "Try a small task, then adjust based on the result", "Look at examples of how people use it", "Understand how it fits with the rest of the system"],
+      ar: ["أجرب مثالاً صغيراً وألاحظ معنى النتيجة", "أنفذ مهمة صغيرة ثم أعدّل حسب النتيجة", "أطلع على أمثلة لكيفية استخدامها", "أفهم كيف تتكامل مع بقية النظام"],
+    },
+  },
+  {
+    id: "team-disagreement", kind: "personality", personalityIndex: 4,
+    group: { en: "Teamwork", ar: "العمل الجماعي" },
+    prompt: { en: "Your team disagrees about the best solution. What would you do?", ar: "اختلف فريقك حول الحل الأفضل. ماذا تفعل؟" },
+    options: {
+      en: ["Compare the available evidence together", "Try a small test that can rule out options", "Listen to each person and clarify the user need", "Draw the trade-offs and dependencies"],
+      ar: ["أقارن الأدلة المتاحة مع الفريق", "أجرب اختباراً صغيراً يساعد على استبعاد الخيارات", "أستمع للجميع وأوضح حاجة المستخدم", "أرسم المفاضلات والاعتماديات"],
+    },
+  },
+  {
+    id: "complex-start", kind: "personality", personalityIndex: 5,
+    group: { en: "Logical thinking", ar: "التفكير المنطقي" },
+    prompt: { en: "A complex problem feels overwhelming. What is the most natural first step for you?", ar: "تبدو المشكلة المعقدة مربكة. ما الخطوة الأولى الأقرب إلى طريقتك؟" },
+    options: {
+      en: ["Separate known facts from assumptions", "Find one small part I can test", "Ask who is affected and what a good outcome means", "Draw the sequence of events and dependencies"],
+      ar: ["أفصل الحقائق المعروفة عن الافتراضات", "أحدد جزءاً صغيراً يمكنني اختباره", "أسأل من المتأثر وما النتيجة الجيدة بالنسبة إليه", "أرسم تسلسل الأحداث والاعتماديات"],
+    },
+  },
+  {
+    id: "preferred-activity", kind: "personality", personalityIndex: 6,
+    group: { en: "Work preferences", ar: "تفضيلات العمل" },
+    prompt: { en: "Which activity would you most enjoy doing for an afternoon?", ar: "أي نشاط ستستمتع به أكثر خلال فترة بعد الظهر؟" },
+    options: {
+      en: ["Find a useful pattern in a small set of information", "Make a process that moves information reliably", "Improve a screen so it works clearly on a phone", "Simplify a user journey or build the logic behind a feature"],
+      ar: ["اكتشاف نمط مفيد في مجموعة معلومات صغيرة", "إنشاء عملية تنقل المعلومات بموثوقية", "تحسين شاشة لتعمل بوضوح على الهاتف", "تبسيط رحلة مستخدم أو بناء منطق ميزة"],
+    },
+  },
+]
+
 export const DISCOVERY_TRACKS = [
   {
-    id: "Data Analyst",
-    label: { en: "Data Analysis", ar: "تحليل البيانات" },
-    short: { en: "Find useful signals in information", ar: "اكتشف الأنماط المفيدة في البيانات" },
-    color: "blue",
-    questions: [
-      { prompt: { en: "A small list has a blank age value: 21, 24, blank, 25. What is a careful first step?", ar: "تحتوي قائمة صغيرة على قيمة عمر فارغة: ٢١، ٢٤، فارغ، ٢٥. ما الخطوة الأولى الحذرة؟" }, options: { en: ["Check how many values are missing and why", "Replace every blank with 0", "Delete the whole dataset", "Copy the previous row"], ar: ["تحقق من عدد القيم المفقودة وسببها", "استبدل كل قيمة فارغة بصفر", "احذف مجموعة البيانات كاملة", "انسخ الصف السابق"] }, answer: 0, skill: { en: "Data quality", ar: "جودة البيانات" } },
-      { prompt: { en: "Weekly orders are 8, 9, 8, and 27. What would you check before reporting a sudden rise?", ar: "عدد الطلبات الأسبوعية هو ٨، ٩، ٨، و٢٧. ما الذي تتحقق منه قبل الإبلاغ عن ارتفاع مفاجئ؟" }, options: { en: ["Whether the last week is complete and comparable", "Whether the chart uses a bright color", "Whether the values are alphabetized", "Whether to remove the last week"], ar: ["هل الأسبوع الأخير مكتمل وقابل للمقارنة", "هل يستخدم الرسم لوناً ساطعاً", "هل القيم مرتبة أبجدياً", "هل نحذف الأسبوع الأخير"] }, answer: 0, skill: { en: "Pattern checking", ar: "التحقق من الأنماط" } },
-      { prompt: { en: "You need to compare monthly sales across three stores. Which view makes comparison clearest?", ar: "تريد مقارنة المبيعات الشهرية بين ثلاثة متاجر. أي عرض يوضح المقارنة؟" }, options: { en: ["A bar chart with one bar per store", "A paragraph listing every receipt", "A decorative map without values", "A single total for all stores"], ar: ["رسم أعمدة بعمود لكل متجر", "فقرة تسرد كل إيصال", "خريطة زخرفية بلا قيم", "مجموع واحد لكل المتاجر"] }, answer: 0, skill: { en: "Chart interpretation", ar: "قراءة الرسوم" } },
-      { prompt: { en: "Two products sold 40 and 60 units. What is a useful summary for a quick comparison?", ar: "باع منتجان ٤٠ و٦٠ وحدة. ما الملخص المفيد للمقارنة السريعة؟" }, options: { en: ["Show both totals and the difference", "Show only the larger number", "Add the two labels together", "Hide the units sold"], ar: ["اعرض الإجماليين والفرق بينهما", "اعرض العدد الأكبر فقط", "اجمع اسمي المنتجين", "أخفِ عدد الوحدات المباعة"] }, answer: 0, skill: { en: "Decision support", ar: "دعم القرار" } },
-    ],
+    id: "Data Analyst", label: { en: "Data Analysis", ar: "تحليل البيانات" },
+    short: { en: "Find useful signals in information", ar: "اكتشف الأنماط المفيدة في البيانات" }, color: "blue",
+    questions: [{
+      prompt: { en: "A shop recorded these daily orders. What is the best next step before calculating the weekly average?", ar: "سجّل متجر الطلبات اليومية التالية. ما أفضل خطوة قبل حساب المتوسط الأسبوعي؟" },
+      dataTable: { en: "Day  | Orders\nMon  | 18\nTue  | 20\nWed  | —\nThu  | 19\nFri  | 81", ar: "اليوم | الطلبات\nالاثنين | ١٨\nالثلاثاء | ٢٠\nالأربعاء | —\nالخميس | ١٩\nالجمعة | ٨١" },
+      options: { en: ["Check why Wednesday is missing and whether 81 is valid", "Replace the blank with 0 and include 81 without checking", "Delete the whole week because one value is missing", "Copy Tuesday’s value into Wednesday and remove Friday"], ar: ["تحقق من سبب غياب الأربعاء وصحة قيمة ٨١", "استبدل الفراغ بصفر وأدرج ٨١ دون تحقق", "احذف الأسبوع كاملاً لوجود قيمة مفقودة", "انسخ قيمة الثلاثاء للأربعاء واحذف الجمعة"] },
+      answer: 0, skill: { en: "Data quality and outlier checks", ar: "جودة البيانات والتحقق من القيم الشاذة" },
+    }],
   },
   {
-    id: "Data Engineer",
-    label: { en: "Data Engineering", ar: "هندسة البيانات" },
-    short: { en: "Move trustworthy data where it is needed", ar: "انقل البيانات الموثوقة إلى حيث تُستخدم" },
-    color: "violet",
-    questions: [
-      { prompt: { en: "A daily report needs fresh shop orders. Which sequence is most sensible?", ar: "يحتاج تقرير يومي إلى طلبات المتجر الحديثة. ما التسلسل الأنسب؟" }, options: { en: ["Collect, check, transform, store", "Store, delete, collect, guess", "Chart, collect, email, transform", "Transform, chart, collect, discard"], ar: ["اجمع، تحقّق، حوّل، خزّن", "خزّن، احذف، اجمع، خمّن", "ارسم، اجمع، أرسل، حوّل", "حوّل، ارسم، اجمع، تجاهل"] }, answer: 0, skill: { en: "Pipeline order", ar: "ترتيب خط البيانات" } },
-      { prompt: { en: "A source changes only a few rows each day. What is a sensible pipeline improvement?", ar: "لا يتغير من المصدر يومياً سوى عدد قليل من الصفوف. ما التحسين المنطقي؟" }, options: { en: ["Load new or changed rows and retain a safe checkpoint", "Reload everything several times", "Skip validation", "Rename the source each day"], ar: ["حمّل الصفوف الجديدة أو المتغيرة واحتفظ بنقطة تحقق آمنة", "أعد تحميل كل شيء عدة مرات", "تجاوز التحقق", "غيّر اسم المصدر يومياً"] }, answer: 0, skill: { en: "Incremental processing", ar: "المعالجة التدريجية" } },
-      { prompt: { en: "Which item is structured data that fits a table naturally?", ar: "أي عنصر يمثل بيانات منظّمة تناسب الجدول؟" }, options: { en: ["Orders with date, item, and quantity columns", "A folder of voice recordings", "A free-form video", "A collection of handwritten notes"], ar: ["طلبات بأعمدة التاريخ والصنف والكمية", "مجلد تسجيلات صوتية", "فيديو غير منظّم", "ملاحظات مكتوبة بخط اليد"] }, answer: 0, skill: { en: "Data formats", ar: "صيغ البيانات" } },
-      { prompt: { en: "A pipeline suddenly receives duplicate order IDs. What check is most useful before publishing?", ar: "بدأ خط البيانات يستقبل أرقام طلبات مكررة. ما الفحص الأهم قبل النشر؟" }, options: { en: ["Check key uniqueness and quarantine duplicates", "Sort the rows by color", "Increase the chart size", "Ignore them because totals look similar"], ar: ["تحقق من تفرّد المعرّف واعزل المكرر", "رتّب الصفوف حسب اللون", "كبّر الرسم", "تجاهلها لأن الإجماليات متقاربة"] }, answer: 0, skill: { en: "Data validation", ar: "التحقق من البيانات" } },
-    ],
+    id: "Data Engineer", label: { en: "Data Engineering", ar: "هندسة البيانات" },
+    short: { en: "Move trustworthy data where it is needed", ar: "انقل البيانات الموثوقة إلى حيث تُستخدم" }, color: "violet",
+    questions: [{
+      prompt: { en: "A nightly pipeline sends 1,000 order records, but only 920 appear in the database. What is the best first investigation?", ar: "يرسل خط بيانات ليلي ١٠٠٠ سجل طلب، لكن ٩٢٠ فقط تظهر في قاعدة البيانات. ما أفضل تحقيق أولي؟" },
+      options: { en: ["Compare pipeline logs and record IDs at each stage to find where 80 were lost", "Run the whole pipeline repeatedly and hope the count changes", "Delete the 920 records and start again without checking", "Assume the missing records were not important"], ar: ["قارن السجلات وأرقامها في كل مرحلة لمعرفة أين فُقدت ٨٠ سجلاً", "شغّل الخط كاملاً مراراً وانتظر تغير العدد", "احذف السجلات الـ٩٢٠ وابدأ دون فحص", "افترض أن السجلات المفقودة غير مهمة"] },
+      answer: 0, skill: { en: "Pipeline troubleshooting and data integrity", ar: "استكشاف أخطاء التدفق وسلامة البيانات" },
+    }],
   },
   {
-    id: "Frontend Developer",
-    label: { en: "Frontend Development", ar: "تطوير الواجهات الأمامية" },
-    short: { en: "Shape clear, responsive experiences", ar: "صمّم تجارب واضحة ومتجاوبة" },
-    color: "cyan",
-    questions: [
-      { prompt: { en: "A page has a main heading, then two sections. Which structure best communicates that hierarchy?", ar: "تحتوي الصفحة على عنوان رئيسي ثم قسمين. أي بنية توضّح هذا التسلسل؟" }, options: { en: ["One main heading followed by section headings", "Three equally styled main headings", "Only bold paragraphs", "A heading hidden inside an image"], ar: ["عنوان رئيسي واحد تتبعه عناوين الأقسام", "ثلاثة عناوين رئيسية متساوية", "فقرات عريضة فقط", "عنوان مخفي داخل صورة"] }, answer: 0, skill: { en: "Page structure", ar: "بنية الصفحة" } },
-      { prompt: { en: "On a narrow phone, a button slips off the screen. What is the best first fix?", ar: "على هاتف ضيق يخرج زر عن الشاشة. ما أفضل خطوة أولى؟" }, options: { en: ["Let the layout wrap or stack at small widths", "Make the button wider", "Hide the page title", "Set a fixed desktop width"], ar: ["اسمح للعناصر بالالتفاف أو التكدس في الشاشات الصغيرة", "اجعل الزر أعرض", "أخفِ عنوان الصفحة", "ثبّت عرض سطح المكتب"] }, answer: 0, skill: { en: "Responsive layout", ar: "تخطيط متجاوب" } },
-      { prompt: { en: "A save button looks clickable but does nothing. Which behavior should you inspect first?", ar: "يبدو زر الحفظ قابلاً للنقر لكنه لا يفعل شيئاً. ما السلوك الذي تفحصه أولاً؟" }, options: { en: ["Whether its click action updates or submits the form", "Whether the page background is blue", "Whether the logo is centered", "Whether the footer has a border"], ar: ["هل يؤدي النقر إلى تحديث الحالة أو إرسال النموذج", "هل خلفية الصفحة زرقاء", "هل الشعار في المنتصف", "هل للتذييل حد"] }, answer: 0, skill: { en: "Interaction logic", ar: "منطق التفاعل" } },
-      { prompt: { en: "A product card image is too tall and pushes its title far down. What is a reasonable UI adjustment?", ar: "صورة بطاقة منتج طويلة جداً وتدفع العنوان للأسفل. ما التعديل المناسب؟" }, options: { en: ["Constrain the image area and preserve a consistent crop", "Add more text above the image", "Increase the page width", "Remove the title"], ar: ["حدّد مساحة الصورة وحافظ على قص متناسق", "أضف نصاً فوق الصورة", "زد عرض الصفحة", "احذف العنوان"] }, answer: 0, skill: { en: "Visual debugging", ar: "تصحيح الواجهة بصرياً" } },
-    ],
+    id: "Frontend Developer", label: { en: "Frontend Development", ar: "تطوير الواجهات الأمامية" },
+    short: { en: "Shape clear, responsive experiences", ar: "صمّم تجارب واضحة ومتجاوبة" }, color: "cyan",
+    questions: [{
+      prompt: { en: "A form’s Continue button fits on desktop but slips off the right edge of a phone. What is the best fix?", ar: "يظهر زر المتابعة داخل الشاشة على الحاسوب لكنه يخرج من الحافة اليمنى للهاتف. ما أفضل إصلاح؟" },
+      options: { en: ["Let the layout shrink, wrap, or stack at narrow widths and check it on mobile", "Give the button a fixed desktop width on every device", "Hide the button on phones", "Move the entire form farther to the right"], ar: ["اسمح للتخطيط بالانكماش أو الالتفاف أو التكدس في الشاشات الضيقة واختبره على الهاتف", "ثبّت عرض الزر المناسب للحاسوب على كل الأجهزة", "أخفِ الزر على الهاتف", "انقل النموذج كله إلى اليمين"] },
+      answer: 0, skill: { en: "Responsive layout behavior", ar: "سلوك التخطيط المتجاوب" },
+    }],
   },
   {
-    id: "Backend Developer",
-    label: { en: "Backend Development", ar: "تطوير الأنظمة الخلفية" },
-    short: { en: "Build the reliable logic behind products", ar: "ابنِ المنطق الموثوق خلف المنتجات" },
-    color: "amber",
-    questions: [
-      { prompt: { en: "A phone app asks a server for a learner’s profile. What is the server’s response?", ar: "يطلب تطبيق هاتف ملف متعلم من الخادم. ما الذي يعيده الخادم؟" }, options: { en: ["The requested profile data or a clear error", "The app’s screen layout file only", "A new request to the phone", "An unrelated learner’s profile"], ar: ["بيانات الملف المطلوبة أو خطأ واضح", "ملف تخطيط شاشة التطبيق فقط", "طلب جديد للهاتف", "ملف متعلم آخر"] }, answer: 0, skill: { en: "Client-server flow", ar: "تدفق العميل والخادم" } },
-      { prompt: { en: "A user edits their saved display name. Which database operation fits?", ar: "يعدّل مستخدم اسمه الظاهر المحفوظ. ما عملية قاعدة البيانات المناسبة؟" }, options: { en: ["Update that user’s profile row", "Delete every profile", "Create a duplicate account", "Read an unrelated table"], ar: ["حدّث صف ملف ذلك المستخدم", "احذف كل الملفات", "أنشئ حساباً مكرراً", "اقرأ جدولاً غير مرتبط"] }, answer: 0, skill: { en: "Data operations", ar: "عمليات البيانات" } },
-      { prompt: { en: "A profile API is slow when returning thousands of rows. What helps first?", ar: "واجهة ملف بطيئة عند إرجاع آلاف الصفوف. ما الذي يساعد أولاً؟" }, options: { en: ["Add pagination and a sensible result limit", "Return every row twice", "Retry the same request repeatedly", "Remove the response status"], ar: ["أضف صفحات وحداً مناسباً للنتائج", "أعد كل صف مرتين", "كرر الطلب نفسه", "أزل رمز الاستجابة"] }, answer: 0, skill: { en: "API performance", ar: "أداء الواجهة البرمجية" } },
-      { prompt: { en: "A request for a profile that does not exist currently crashes. What is a better response?", ar: "يتسبب طلب ملف غير موجود في تعطل الخدمة. ما الاستجابة الأفضل؟" }, options: { en: ["Return a not-found response without exposing other data", "Return another user’s profile", "Pretend the request succeeded", "Restart the whole database"], ar: ["أعد استجابة غير موجود دون كشف بيانات أخرى", "أعد ملف مستخدم آخر", "تظاهر بنجاح الطلب", "أعد تشغيل قاعدة البيانات كاملة"] }, answer: 0, skill: { en: "Error handling", ar: "معالجة الأخطاء" } },
-    ],
+    id: "UI/UX Designer", label: { en: "UI/UX Design", ar: "تصميم تجربة وواجهة المستخدم" },
+    short: { en: "Make products intuitive and inclusive", ar: "اجعل المنتجات بديهية وشاملة" }, color: "rose",
+    questions: [{
+      prompt: { en: "Many people abandon sign-up because the form has nine unclear fields. What should the team try first?", ar: "يغادر كثير من الأشخاص التسجيل لأن النموذج يحتوي على تسعة حقول غير واضحة. ما أول ما ينبغي للفريق تجربته؟" },
+      options: { en: ["Talk to a few users, remove fields not needed to start, and test a shorter form", "Make all nine fields required so nobody skips them", "Add more instructions below every field", "Change the button color without investigating the form"], ar: ["التحدث إلى بعض المستخدمين وإزالة الحقول غير الضرورية للبداية واختبار نموذج أقصر", "جعل الحقول التسعة مطلوبة كي لا يتجاوزها أحد", "إضافة تعليمات أخرى أسفل كل حقل", "تغيير لون الزر دون فحص النموذج"] },
+      answer: 0, skill: { en: "User research and flow simplification", ar: "بحث المستخدم وتبسيط الرحلة" },
+    }],
   },
   {
-    id: "UI/UX Designer",
-    label: { en: "UI/UX Design", ar: "تصميم تجربة وواجهة المستخدم" },
-    short: { en: "Make products intuitive and inclusive", ar: "اجعل المنتجات بديهية وشاملة" },
-    color: "rose",
-    questions: [
-      { prompt: { en: "People cannot find the checkout button. What is the most user-centered next step?", ar: "لا يستطيع الناس العثور على زر إتمام الشراء. ما الخطوة الأكثر تركيزاً على المستخدم؟" }, options: { en: ["Observe a few users and make the next action clearer", "Add more decorative images", "Make every button the same color", "Remove the checkout"], ar: ["راقب بعض المستخدمين واجعل الخطوة التالية أوضح", "أضف صوراً زخرفية", "اجعل كل الأزرار باللون نفسه", "احذف إتمام الشراء"] }, answer: 0, skill: { en: "Usability", ar: "سهولة الاستخدام" } },
-      { prompt: { en: "A form reports an error using only a red border. What improvement helps more people?", ar: "يعرض نموذج خطأ بحد أحمر فقط. ما التحسين الذي يساعد مزيداً من الناس؟" }, options: { en: ["Add a clear text message and associate it with the field", "Use a darker red only", "Move the field off screen", "Remove the label"], ar: ["أضف رسالة نصية واضحة واربطها بالحقل", "استخدم أحمر أغمق فقط", "أخفِ الحقل خارج الشاشة", "احذف التسمية"] }, answer: 0, skill: { en: "Accessible feedback", ar: "التغذية الراجعة الميسّرة" } },
-      { prompt: { en: "A first-time visitor wants to book a lesson. Which journey removes unnecessary friction?", ar: "يريد زائر جديد حجز درس. أي رحلة تقلل الخطوات غير الضرورية؟" }, options: { en: ["Choose a lesson, see its details, then confirm the booking", "Open account settings, then return to the home page", "Ask for payment before showing lesson details", "Show unrelated offers before every step"], ar: ["اختر درساً، اعرض تفاصيله، ثم أكّد الحجز", "افتح إعدادات الحساب ثم عد للرئيسية", "اطلب الدفع قبل عرض التفاصيل", "اعرض عروضاً غير مرتبطة في كل خطوة"] }, answer: 0, skill: { en: "User journeys", ar: "رحلة المستخدم" } },
-      { prompt: { en: "Users often miss a destructive delete action beside Save. What is a safer design?", ar: "غالباً ما يضغط المستخدمون حذف بالخطأ قرب زر الحفظ. ما التصميم الأكثر أماناً؟" }, options: { en: ["Separate it visually and ask for confirmation", "Make Delete larger than Save", "Place both actions closer together", "Remove the Save label"], ar: ["افصله بصرياً واطلب تأكيداً", "اجعل الحذف أكبر من الحفظ", "قرّب الإجراءين أكثر", "احذف تسمية الحفظ"] }, answer: 0, skill: { en: "Interaction design", ar: "تصميم التفاعل" } },
-    ],
+    id: "Backend Developer", label: { en: "Backend Development", ar: "تطوير الأنظمة الخلفية" },
+    short: { en: "Build the reliable logic behind products", ar: "ابنِ المنطق الموثوق خلف المنتجات" }, color: "amber",
+    questions: [{
+      prompt: { en: "A profile API returns a server error when an optional phone number is left blank. What is the best fix?", ar: "تعيد واجهة الملف خطأً من الخادم عندما يُترك رقم الهاتف الاختياري فارغاً. ما أفضل إصلاح؟" },
+      options: { en: ["Validate the phone as optional and safely store it as empty or null", "Require a phone number for every request without telling users", "Ignore all validation and accept any input", "Return another user’s phone number as a fallback"], ar: ["التحقق من أن الهاتف اختياري وحفظه بأمان كقيمة فارغة أو null", "اشتراط رقم هاتف لكل طلب دون إخبار المستخدم", "تجاهل التحقق وقبول أي إدخال", "إعادة رقم هاتف مستخدم آخر كقيمة بديلة"] },
+      answer: 0, skill: { en: "API input validation and safe defaults", ar: "التحقق من مدخلات API والقيم الافتراضية الآمنة" },
+    }],
   },
 ] as const
 
-export const PERSONALITY_CHOICES = [
-  { en: ["Finding patterns in information", "Building tools and systems", "Making interfaces clear and welcoming", "Understanding people and their needs"], ar: ["اكتشاف الأنماط في المعلومات", "بناء الأدوات والأنظمة", "جعل الواجهات واضحة ومرحّبة", "فهم الناس واحتياجاتهم"] },
-  { en: ["Investigate evidence carefully", "Try a small solution and learn", "Sketch a few possible experiences", "Map how the system parts connect"], ar: ["تحقق من الأدلة بعناية", "جرّب حلاً صغيراً وتعلّم", "ارسم بعض التجارب المحتملة", "ارسم ترابط أجزاء النظام"] },
-  { en: ["Quiet focus with datasets", "Building a useful feature", "Refining a visual flow", "Helping a team choose with evidence"], ar: ["تركيز هادئ مع البيانات", "بناء ميزة مفيدة", "تحسين تدفق بصري", "مساعدة فريق على الاختيار بالدليل"] },
-  { en: ["Notice trends in a chart", "Find why a process failed", "Spot a confusing screen", "Explain a decision clearly"], ar: ["ملاحظة الأنماط في رسم", "اكتشاف سبب تعطل عملية", "ملاحظة شاشة مربكة", "شرح قرار بوضوح"] },
-  { en: ["Summarize what the evidence shows", "Make a dependable process", "Make the next step feel intuitive", "Build a feature that solves a real need"], ar: ["تلخيص ما توضحه الأدلة", "إنشاء عملية موثوقة", "جعل الخطوة التالية بديهية", "بناء ميزة تحل حاجة حقيقية"] },
-] as const
+export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
+  PERSONALITY_QUESTIONS[0],
+  { ...DISCOVERY_TRACKS[0].questions[0], id: "data-analysis-scenario", kind: "practical", trackId: DISCOVERY_TRACKS[0].id },
+  PERSONALITY_QUESTIONS[1],
+  { ...DISCOVERY_TRACKS[1].questions[0], id: "data-engineering-scenario", kind: "practical", trackId: DISCOVERY_TRACKS[1].id },
+  PERSONALITY_QUESTIONS[2],
+  { ...DISCOVERY_TRACKS[2].questions[0], id: "frontend-scenario", kind: "practical", trackId: DISCOVERY_TRACKS[2].id },
+  PERSONALITY_QUESTIONS[3],
+  { ...DISCOVERY_TRACKS[4].questions[0], id: "ux-scenario", kind: "practical", trackId: DISCOVERY_TRACKS[4].id },
+  PERSONALITY_QUESTIONS[4],
+  { ...DISCOVERY_TRACKS[3].questions[0], id: "backend-scenario", kind: "practical", trackId: DISCOVERY_TRACKS[3].id },
+  PERSONALITY_QUESTIONS[5],
+  PERSONALITY_QUESTIONS[6],
+]
 
-export const PERSONALITY_AFFINITY = [
-  [0, 0, 0, 1, 2],
-  [1, 1, 0, 3, 0],
-  [1, 3, 1, 0, 1],
-  [1, 1, 2, 0, 1],
-  [2, 2, 3, 2, 2],
-] as const
+export const PERSONALITY_AFFINITY: Record<string, number[]> = {
+  "Data Analyst": [0, 0, 0, 0, 0, 0, 0],
+  "Data Engineer": [3, 1, 1, 3, 3, 3, 1],
+  "Frontend Developer": [2, 3, 2, 1, 1, 1, 2],
+  "Backend Developer": [1, 1, 1, 3, 3, 3, 3],
+  "UI/UX Designer": [2, 2, 2, 2, 2, 2, 2],
+}
 
 export const CAREER_SCORE_WEIGHTS = { personality: 0.4, practical: 0.6 } as const
+
+export type AssessmentScores = { role: string; personality: number; practical: number; compatibility: number }
+
+export function scoreAssessment(personality: number[], practical: Record<string, number>): AssessmentScores[] {
+  return DISCOVERY_TRACKS.map((track) => {
+    const affinities = PERSONALITY_AFFINITY[track.id]
+    const personalityPoints = personality.reduce((sum, answer, index) => {
+      if (answer === undefined || affinities[index] === undefined) return sum
+      return sum + (affinities[index] === answer ? 1 : affinities[index] === (answer + 1) % 4 ? 0.5 : 0)
+    }, 0)
+    const personalityScore = Math.round((personalityPoints / PERSONALITY_QUESTIONS.length) * 100)
+    const practicalQuestion = track.questions[0]
+    const practicalScore = practical[track.id] === undefined ? 0 : practical[track.id] === practicalQuestion.answer ? 100 : 0
+    return {
+      role: track.id,
+      personality: personalityScore,
+      practical: practicalScore,
+      compatibility: Math.round(personalityScore * CAREER_SCORE_WEIGHTS.personality + practicalScore * CAREER_SCORE_WEIGHTS.practical),
+    }
+  }).sort((first, second) => second.compatibility - first.compatibility || second.practical - first.practical || first.role.localeCompare(second.role))
+}
