@@ -4,12 +4,13 @@ import { headers } from "next/headers"
 import { z } from "zod"
 import { eq } from "drizzle-orm"
 import Stripe from "stripe"
-import { auth } from "@/lib/auth/server"
+import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { ensurePlanPrice } from "@/lib/billing/stripe-catalog"
 import { getStripe, getStripeMode, isStripeBillingReady } from "@/lib/stripe"
 import { PREMIUM_PLANS, type PlanKey } from "@/lib/billing/plans"
+import { logApiFailure } from "@/lib/http/api-guards"
 
 const actionInput = z.object({
   planKey: z.enum(["monthly", "semi_annual", "annual"]),
@@ -23,9 +24,9 @@ export type BillingActionResult = {
 }
 
 async function requireUser() {
-  const { data } = await auth.getSession()
-  if (!data?.user) throw new Error("SIGN_IN_REQUIRED")
-  return data.user
+  const user = await getAuthenticatedUser()
+  if (!user) throw new Error("SIGN_IN_REQUIRED")
+  return user
 }
 
 async function getSiteOrigin() {
@@ -138,6 +139,7 @@ export async function startPremiumCheckout(planKey: unknown, requestId: unknown)
     if (!session.url) return { ok: false, message: "Stripe did not return a hosted checkout URL. No payment was created." }
     return { ok: true, message: "Opening secure Stripe checkout.", url: session.url }
   } catch (error) {
+    logApiFailure("billing server action", error)
     return { ok: false, message: failureMessage(error) }
   }
 }
@@ -184,6 +186,7 @@ export async function changePremiumPlan(planKey: unknown, requestId: unknown): P
 
     return { ok: true, message: "Your plan change was sent to Stripe. Premium access and the displayed plan will update after Stripe confirms it." }
   } catch (error) {
+    logApiFailure("billing server action", error)
     return { ok: false, message: failureMessage(error) }
   }
 }
@@ -209,6 +212,7 @@ export async function cancelPremiumAtPeriodEnd(requestId: unknown): Promise<Bill
 
     return { ok: true, message: "Cancellation was requested. Your current paid period remains active until its end date." }
   } catch (error) {
+    logApiFailure("billing server action", error)
     return { ok: false, message: failureMessage(error) }
   }
 }
@@ -232,6 +236,7 @@ export async function createPremiumPortalSession(): Promise<BillingActionResult>
     })
     return { ok: true, message: "Opening your Stripe billing portal.", url: session.url }
   } catch (error) {
+    logApiFailure("billing server action", error)
     return { ok: false, message: failureMessage(error) }
   }
 }

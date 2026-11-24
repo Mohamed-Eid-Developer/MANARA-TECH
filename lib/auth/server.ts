@@ -14,6 +14,14 @@ export const auth = createNeonAuth({
 })
 
 export async function getAuthenticatedUser() {
-  const { data } = await auth.getSession()
+  const { data, error } = await auth.getSession()
+  if (error) {
+    if (error.status === 401) return null
+    console.error("[auth] Session lookup failed", {
+      status: error.status,
+      code: error.code,
+    })
+    throw new Error("Authentication session verification is temporarily unavailable.")
+  }
   return data?.user ?? null
 }

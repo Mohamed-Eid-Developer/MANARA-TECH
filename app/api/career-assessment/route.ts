@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { careerAssessmentResults } from "@/lib/db/schema"
 import { getAuthenticatedUser } from "@/lib/auth/server"
+import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
 import { extractText, getDocumentProxy } from "unpdf"
 import { z } from "zod"
 import type {
@@ -304,7 +305,8 @@ export async function GET() {
       .orderBy(desc(careerAssessmentResults.createdAt))
       .limit(20)
     return Response.json({ results }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/career-assessment GET", error)
     return Response.json({ error: "Saved assessments are temporarily unavailable." }, {
       status: 503,
       headers: { "Cache-Control": "private, no-store" },
@@ -313,10 +315,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return Response.json({ error: "This request could not be verified." }, { status: 403 })
+
   try {
     if (request.headers.get("content-type")?.includes("application/json")) return await evaluateAssessment(request)
     return await createAssessment(request)
-  } catch {
+  } catch (error) {
+    logApiFailure("api/career-assessment POST", error)
     return Response.json({ error: "The analysis service is temporarily unavailable. Please try again." }, { status: 503, headers: { "Cache-Control": "no-store" } })
   }
 }

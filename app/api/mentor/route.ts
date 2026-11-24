@@ -7,6 +7,7 @@ import { db } from "@/lib/db"
 import { mentorMessages, mentorUsage, subscriptions, userProfiles } from "@/lib/db/schema"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { CAREER_ROLES } from "@/lib/learning/resources"
+import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -15,16 +16,6 @@ const MODEL = "openai/gpt-5.4-mini"
 const FREE_DAILY_LIMIT = 3
 const PREMIUM_DAILY_LIMIT = 20
 const today = () => new Date().toISOString().slice(0, 10)
-
-function hasSameOrigin(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin) return false
-  try {
-    return new URL(origin).origin === new URL(request.url).origin
-  } catch {
-    return false
-  }
-}
 
 async function getAccess(userId: string) {
   const [subscription] = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1)
@@ -58,13 +49,14 @@ export async function GET() {
       dailyLimit,
       remaining: Math.max(0, dailyLimit - used),
     }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/mentor GET", error)
     return NextResponse.json({ error: "The mentor is temporarily unavailable." }, { status: 503 })
   }
 }
 
 export async function POST(request: Request) {
-  if (!hasSameOrigin(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
   const user = await getAuthenticatedUser()
   if (!user) return NextResponse.json({ error: "Sign in to use the learning mentor." }, { status: 401 })
 
@@ -117,14 +109,16 @@ export async function POST(request: Request) {
         { userId: user.id, role: "assistant", content: answer },
       ])
       return NextResponse.json({ ok: true, answer, remaining: Math.max(0, dailyLimit - reserved) })
-    } catch {
+    } catch (error) {
+      logApiFailure("api/mentor response", error)
       await db.update(mentorUsage).set({ messageCount: sql`greatest(${mentorUsage.messageCount} - 1, 0)` }).where(and(
         eq(mentorUsage.userId, user.id),
         eq(mentorUsage.usageDate, usageDate),
       ))
       return NextResponse.json({ error: "The mentor could not reply right now. Your daily message was restored; please try again." }, { status: 503 })
     }
-  } catch {
+  } catch (error) {
+    logApiFailure("api/mentor POST", error)
     return NextResponse.json({ error: "The mentor is temporarily unavailable." }, { status: 503 })
   }
 }

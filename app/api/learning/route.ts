@@ -9,21 +9,12 @@ import {
 } from "@/lib/db/schema"
 import { CAREER_ROLES, RESOURCE_BY_ID } from "@/lib/learning/resources"
 import { getAuthenticatedUser } from "@/lib/auth/server"
+import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 const freeLimits = { bookmarks: 3, trackedResources: 3, portfolioProjects: 2 }
-
-function hasSameOrigin(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin) return false
-  try {
-    return new URL(origin).origin === new URL(request.url).origin
-  } catch {
-    return false
-  }
-}
 
 const requestSchema = z.discriminatedUnion("action", [
   z.object({
@@ -95,11 +86,7 @@ export async function GET() {
       limits: freeLimits,
     }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error) {
-    const code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined
-    console.error("[api/learning] Workspace load failed", {
-      errorName: error instanceof Error ? error.name : "UnknownError",
-      code: typeof code === "string" ? code : "unknown",
-    })
+    logApiFailure("api/learning GET", error)
     return NextResponse.json({ error: "Your learning workspace is temporarily unavailable." }, {
       status: 503,
       headers: { "Cache-Control": "private, no-store" },
@@ -108,7 +95,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!hasSameOrigin(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
   const user = await getAuthenticatedUser()
   if (!user) return NextResponse.json({ error: "Sign in to save your learning activity." }, { status: 401 })
 
@@ -122,19 +109,19 @@ export async function POST(request: Request) {
     const action = parsed.data
 
     if (action.action === "save-profile") {
-      const [existing] = await db.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).limit(1)
-      const [profile] = await db.insert(userProfiles).values({
-        userId: user.id,
-        careerGoal: action.careerGoal ?? existing?.careerGoal ?? "Data Engineer",
-        interests: action.interests ?? existing?.interests ?? [],
-      }).onConflictDoUpdate({
-        target: userProfiles.userId,
-        set: {
+      const profile = await db.transaction(async (transaction) => {
+        await transaction.insert(userProfiles).values({ userId: user.id }).onConflictDoNothing()
+        const [existing] = await transaction.select().from(userProfiles)
+          .where(eq(userProfiles.userId, user.id))
+          .for("update")
+          .limit(1)
+        const [updated] = await transaction.update(userProfiles).set({
           careerGoal: action.careerGoal ?? existing?.careerGoal ?? "Data Engineer",
           interests: action.interests ?? existing?.interests ?? [],
           updatedAt: new Date(),
-        },
-      }).returning()
+        }).where(eq(userProfiles.userId, user.id)).returning()
+        return updated
+      })
       return NextResponse.json({ ok: true, profile })
     }
 
@@ -267,7 +254,8 @@ export async function POST(request: Request) {
       eq(portfolioProjects.projectId, action.projectId),
     ))
     return NextResponse.json({ ok: true })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/learning POST", error)
     return NextResponse.json({ error: "That change could not be saved. Please try again." }, { status: 503 })
   }
 }

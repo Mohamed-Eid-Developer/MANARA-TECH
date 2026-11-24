@@ -76,6 +76,8 @@ const roleLabels: Record<Language, Record<CareerRole, string>> = {
   ar: {
     "Data Engineer": "مهندس بيانات",
     "Data Analyst": "محلل بيانات",
+    "Frontend Developer": "مطور واجهات أمامية",
+    "UI/UX Designer": "مصمم واجهات وتجربة مستخدم",
     "Backend Developer": "مطور خلفية",
     "AI / ML Engineer": "مهندس ذكاء اصطناعي وتعلّم آلة",
     "Cybersecurity Analyst": "محلل أمن سيبراني",
@@ -181,6 +183,30 @@ const roadmapRecommendations: Record<CareerRole, { free: CuratedLink[]; premium:
       { title: "Google Data Analytics Professional Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-data-analytics", duration: "Beginner · 8-course series" },
       { title: "Data Analyst in Python", provider: "DataCamp", url: "https://www.datacamp.com/tracks/data-analyst-in-python", duration: "Beginner · career track" },
       { title: "Tableau Fundamentals", provider: "Coursera", url: "https://www.coursera.org/learn/data-visualization-tableau", duration: "Intermediate · project-based" },
+    ],
+  },
+  "Frontend Developer": {
+    free: [
+      { title: "MDN Learn Web Development", provider: "MDN Web Docs · Free learning resource", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development", duration: "Beginner · self-paced resource" },
+      { title: "Learn React", provider: "React · Free learning resource", url: "https://react.dev/learn", duration: "Beginner · interactive guide" },
+      { title: "web.dev design foundations", provider: "web.dev · Free learning resource", url: "https://web.dev/learn/design/", duration: "Beginner · self-paced resource" },
+    ],
+    premium: [
+      { title: "Meta Front-End Developer Certificate", provider: "Meta · Coursera", url: "https://www.coursera.org/professional-certificates/meta-front-end-developer", duration: "Beginner · 9-course series" },
+      { title: "Front-End Web Development", provider: "The Hong Kong University of Science and Technology · Coursera", url: "https://www.coursera.org/specializations/full-stack-react", duration: "Intermediate · project-based" },
+      { title: "Responsive Web Design", provider: "freeCodeCamp", url: "https://www.freecodecamp.org/learn/2022/responsive-web-design/", duration: "Beginner · hands-on curriculum" },
+    ],
+  },
+  "UI/UX Designer": {
+    free: [
+      { title: "Get started with Figma", provider: "Figma Learn · Free learning resource", url: "https://help.figma.com/hc/en-us/categories/360002042553-Get-started", duration: "Beginner · self-paced resource" },
+      { title: "Material Design foundations", provider: "Material Design · Free learning resource", url: "https://m3.material.io/foundations", duration: "Beginner · design guidance" },
+      { title: "Laws of UX", provider: "Laws of UX · Free learning resource", url: "https://lawsofux.com/", duration: "Beginner · reference guide" },
+    ],
+    premium: [
+      { title: "Google UX Design Certificate", provider: "Google · Coursera", url: "https://www.coursera.org/professional-certificates/google-ux-design", duration: "Beginner · 8-course series" },
+      { title: "UX Design Institute resources", provider: "UX Design Institute", url: "https://www.uxdesigninstitute.com/blog/", duration: "Beginner · guided articles" },
+      { title: "Interaction Design Foundation courses", provider: "Interaction Design Foundation", url: "https://www.interaction-design.org/courses", duration: "Beginner to advanced · courses" },
     ],
   },
   "Backend Developer": {
