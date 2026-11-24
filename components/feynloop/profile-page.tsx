@@ -5,19 +5,25 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { ArrowLeft, LoaderCircle, LogOut, UserRound } from "lucide-react"
-import { authClient } from "@/lib/auth/client"
+import { authClient, refreshAuthBoundData } from "@/lib/auth/client"
 
 export function ProfilePage({ name, email }: { name: string; email: string }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
   const initials = (name || email).split(/[\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")
 
   const signOut = async () => {
     setBusy(true)
+    setError("")
     try {
-      await authClient.signOut()
-      router.push("/")
+      const result = await authClient.signOut()
+      if (result.error) throw new Error("sign_out_failed")
+      await refreshAuthBoundData(false)
+      router.replace("/")
       router.refresh()
+    } catch {
+      setError("We couldn’t sign you out. Please try again.")
     } finally {
       setBusy(false)
     }
@@ -33,6 +39,7 @@ export function ProfilePage({ name, email }: { name: string; email: string }) {
         <p className="auth-intro">Manage your account and continue where you left off.</p>
         <div className="profile-details"><span>Name</span><strong>{name || "MANARA TECH learner"}</strong><span>Email</span><strong>{email}</strong></div>
         <Link className="auth-submit profile-journey" href="/#your-learning-journey">My Learning Journey</Link>
+        {error && <p className="auth-message" role="alert">{error}</p>}
         <button className="profile-logout" type="button" onClick={() => void signOut()} disabled={busy}>{busy ? <LoaderCircle className="premium-spinner" size={16} /> : <LogOut size={16} />}Log out</button>
       </section>
     </main>

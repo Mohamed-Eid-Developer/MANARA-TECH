@@ -8,7 +8,7 @@ import {
   ArrowLeft, ArrowRight, BadgeCheck, CalendarClock, Check, CircleAlert,
   CreditCard, LoaderCircle, LockKeyhole, LogOut, Sparkles,
 } from "lucide-react"
-import { authClient } from "@/lib/auth/client"
+import { authClient, refreshAuthBoundData } from "@/lib/auth/client"
 import { getAuthErrorMessage } from "@/lib/auth/error-messages"
 import {
   cancelPremiumAtPeriodEnd, changePremiumPlan, createPremiumPortalSession,
@@ -152,8 +152,8 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
         setAuthMessage(getAuthErrorMessage(result.error, language, authMode === "sign-in" ? "login" : "signup"))
         return
       }
-      const profileResponse = await fetch("/api/learning", { cache: "no-store" })
-      if (!profileResponse.ok) throw new Error("profile_setup_failed")
+      const session = await refreshAuthBoundData(true)
+      if (!session.user?.name) throw new Error("profile_setup_failed")
       setAuthMessage(t.authSuccess)
       await mutate()
     } catch (error) {
@@ -167,7 +167,9 @@ export function PremiumPageClient({ checkoutNotice }: { checkoutNotice: "returne
     setBusyAction("sign-out")
     setNotice("")
     try {
-      await authClient.signOut()
+      const result = await authClient.signOut()
+      if (result.error) throw result.error
+      await refreshAuthBoundData(false)
       await mutate()
     } catch {
       setNotice(t.actionError)

@@ -77,4 +77,5 @@ export interface CareerAssessmentResults {
   roleSkillGuidance: RoleSkillGuidance[]
   toolsToExplore: string[]
   roadmap: RoadmapStage[]
+  roadmapCompletedStages?: number[]
 }

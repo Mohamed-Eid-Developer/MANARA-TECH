@@ -16,10 +16,10 @@ import type { Language } from "./types"
 
 const copy = {
   en: {
-    snapshot: "CAREER READINESS SNAPSHOT", readiness: "Career readiness", proficiency: "Overall skill proficiency", assessed: "Assessed level", brief: "A short assessment snapshot — not a hiring probability or guarantee.", overview: "Overview", skillsTab: "Skills & gaps", roadmapTab: "Roadmap", strengths: "What you demonstrated", focus: "Where to focus next", profileTitle: "Your skill profile", profileIntro: "CV signals are shown separately from evidence demonstrated in your answers.", compareTitle: "Current vs. target proficiency", compareIntro: "The target is a role-level reference for your selected experience level.", radarTitle: "Skill balance", radarIntro: "A quick view of your strongest assessed areas.", roleSkills: "Role skill signals", roleSkillsIntro: "General role guidance — not live job-market research.", core: "Core foundation", supporting: "Supporting", differentiator: "Optional differentiator", tools: "Tools to explore", toolsIntro: "General learning suggestions. Emerging-trend claims are not verified.", gapTitle: "Your skill-gap map", possessed: "Already demonstrated", improve: "Needs practice", missing: "Not yet demonstrated", advantage: "Potential differentiators", validate: "Needs validation", emptyGroup: "No skills in this group yet.", evidenceCv: "CV evidence", evidenceAssessment: "Assessment evidence", nextStep: "Suggested next step", skillScore: "Assessment score", target: "Role reference", marketNotice: "No live job listings, employer surveys, or labor-market statistics were consulted. These are general role recommendations, not verified demand rankings or trend data.", roadmapTitle: "Your development roadmap", roadmapIntro: "A practical sequence based on your answers and the role skills above.", stage: "Stage", duration: "Suggested pace", focusLabel: "Focus", project: "Build", outcome: "Milestone", resources: "Learning resources", markDone: "Mark stage complete", completed: "Completed", roadmapProgress: "Roadmap progress", restart: "Start a new assessment", untaken: "Not directly tested in this short assessment", radarEmpty: "Complete more questions to see a skill balance chart.", scoreSuffix: "/ 100", roleLevel: "Selected path", moreDetails: "View evidence and coaching", closeDetails: "Hide evidence and coaching", analysisLabel: "PERSONALIZED ASSESSMENT", current: "Current", targetSeries: "Role reference", noCv: "No CV evidence supplied", assessmentOnly: "Not directly tested", aiMode: "AI-generated assessment", prototypeMode: "Prototype sample · not live AI", aiNote: "AI-generated from the CV signals and your answers; no live market feed was used.", prototypeNote: "Prototype sample: CV keyword matches and role templates scored with a simple rubric—not AI-generated.",
+    snapshot: "CAREER READINESS SNAPSHOT", readiness: "Career readiness", proficiency: "Overall skill proficiency", assessed: "Assessed level", brief: "A short assessment snapshot — not a hiring probability or guarantee.", overview: "Overview", skillsTab: "Skills & gaps", roadmapTab: "Roadmap", strengths: "What you demonstrated", focus: "Where to focus next", profileTitle: "Your skill profile", profileIntro: "CV signals are shown separately from evidence demonstrated in your answers.", compareTitle: "Current vs. target proficiency", compareIntro: "The target is a role-level reference for your selected experience level.", radarTitle: "Skill balance", radarIntro: "A quick view of your strongest assessed areas.", roleSkills: "Role skill signals", roleSkillsIntro: "General role guidance — not live job-market research.", core: "Core foundation", supporting: "Supporting", differentiator: "Optional differentiator", tools: "Tools to explore", toolsIntro: "General learning suggestions. Emerging-trend claims are not verified.", gapTitle: "Your skill-gap map", possessed: "Already demonstrated", improve: "Needs practice", missing: "Not yet demonstrated", advantage: "Potential differentiators", validate: "Needs validation", emptyGroup: "No skills in this group yet.", evidenceCv: "CV evidence", evidenceAssessment: "Assessment evidence", nextStep: "Suggested next step", skillScore: "Assessment score", target: "Role reference", marketNotice: "No live job listings, employer surveys, or labor-market statistics were consulted. These are general role recommendations, not verified demand rankings or trend data.", roadmapTitle: "Your development roadmap", roadmapIntro: "A practical sequence based on your answers and the role skills above.", stage: "Stage", duration: "Suggested pace", focusLabel: "Focus", project: "Build", outcome: "Milestone", resources: "Learning resources", markDone: "Mark stage complete", completed: "Completed", roadmapProgress: "Roadmap progress", savingProgress: "Saving roadmap progress…", progressSaveError: "Roadmap progress could not be saved. Please try again.", restart: "Start a new assessment", untaken: "Not directly tested in this short assessment", radarEmpty: "Complete more questions to see a skill balance chart.", scoreSuffix: "/ 100", roleLevel: "Selected path", moreDetails: "View evidence and coaching", closeDetails: "Hide evidence and coaching", analysisLabel: "PERSONALIZED ASSESSMENT", current: "Current", targetSeries: "Role reference", noCv: "No CV evidence supplied", assessmentOnly: "Not directly tested", aiMode: "AI-generated assessment", prototypeMode: "Prototype sample · not live AI", aiNote: "AI-generated from the CV signals and your answers; no live market feed was used.", prototypeNote: "Prototype sample: CV keyword matches and role templates scored with a simple rubric—not AI-generated.",
   },
   ar: {
-    snapshot: "ملخص الجاهزية المهنية", readiness: "الجاهزية المهنية", proficiency: "إجادة المهارات إجمالاً", assessed: "المستوى المُقيّم", brief: "لقطة من تقييم قصير، وليست احتمالاً للتوظيف أو ضماناً له.", overview: "نظرة عامة", skillsTab: "المهارات والفجوات", roadmapTab: "خارطة التطوير", strengths: "ما أظهرته من نقاط قوة", focus: "ما يستحق التركيز تالياً", profileTitle: "ملف مهاراتك", profileIntro: "تظهر مؤشرات السيرة منفصلة عن الأدلة التي ظهرت في إجاباتك.", compareTitle: "الإجادة الحالية مقارنة بالهدف", compareIntro: "المستوى المستهدف مرجع للمسار ومستوى الخبرة اللذين اخترتهما.", radarTitle: "توازن المهارات", radarIntro: "نظرة سريعة على أقوى المجالات التي قيّمناها.", roleSkills: "مؤشرات مهارات المسار", roleSkillsIntro: "توصيات عامة للمسار، وليست بحثاً حياً في سوق الوظائف.", core: "أساسيات المسار", supporting: "مهارة داعمة", differentiator: "ميزة اختيارية", tools: "أدوات لاستكشافها", toolsIntro: "اقتراحات تعليمية عامة؛ لم نتحقق من اتجاهات ناشئة.", gapTitle: "خريطة فجوات المهارات", possessed: "مهارات أظهرتها بالفعل", improve: "تحتاج إلى تدريب", missing: "لم تظهر بعد", advantage: "ميزات تنافسية محتملة", validate: "تحتاج إلى تحقق", emptyGroup: "لا توجد مهارات في هذه المجموعة بعد.", evidenceCv: "الدليل من السيرة", evidenceAssessment: "الدليل من التقييم", nextStep: "الخطوة المقترحة", skillScore: "نتيجة التقييم", target: "مرجع المسار", marketNotice: "لم نستخدم إعلانات وظائف مباشرة أو استطلاعات أصحاب عمل أو إحصاءات سوق العمل. هذه توصيات عامة للمسار، وليست ترتيباً موثقاً للطلب أو بيانات عن الاتجاهات.", roadmapTitle: "خارطة تطويرك", roadmapIntro: "تسلسل عملي مبني على إجاباتك ومهارات المسار أعلاه.", stage: "المرحلة", duration: "الوتيرة المقترحة", focusLabel: "التركيز", project: "مشروع عملي", outcome: "المحطة", resources: "مصادر التعلّم", markDone: "حدّد المرحلة كمكتملة", completed: "مكتملة", roadmapProgress: "تقدم الخارطة", restart: "بدء تقييم جديد", untaken: "لم تُختبر مباشرة في هذا التقييم القصير", radarEmpty: "أجب عن أسئلة أكثر لعرض توازن المهارات.", scoreSuffix: "/ ١٠٠", roleLevel: "المسار المختار", moreDetails: "عرض الأدلة والتوجيه", closeDetails: "إخفاء الأدلة والتوجيه", analysisLabel: "تقييم شخصي", current: "الحالي", targetSeries: "مرجع المسار", noCv: "لا يوجد دليل من السيرة", assessmentOnly: "لم تُختبر مباشرة", aiMode: "تقييم مُنشأ بالذكاء الاصطناعي", prototypeMode: "نموذج تفاعلي · ليس ذكاءً اصطناعياً مباشراً", aiNote: "أُنشئ من مؤشرات السيرة والإجابات؛ لم تُستخدم بيانات سوق مباشرة.", prototypeNote: "نموذج توضيحي: مطابقة كلمات السيرة وقوالب المسار مع تقييم مبسط، وليس تحليلاً بالذكاء الاصطناعي.",
+    snapshot: "ملخص الجاهزية المهنية", readiness: "الجاهزية المهنية", proficiency: "إجادة المهارات إجمالاً", assessed: "المستوى المُقيّم", brief: "لقطة من تقييم قصير، وليست احتمالاً للتوظيف أو ضماناً له.", overview: "نظرة عامة", skillsTab: "المهارات والفجوات", roadmapTab: "خارطة التطوير", strengths: "ما أظهرته من نقاط قوة", focus: "ما يستحق التركيز تالياً", profileTitle: "ملف مهاراتك", profileIntro: "تظهر مؤشرات السيرة منفصلة عن الأدلة التي ظهرت في إجاباتك.", compareTitle: "الإجادة الحالية مقارنة بالهدف", compareIntro: "المستوى المستهدف مرجع للمسار ومستوى الخبرة اللذين اخترتهما.", radarTitle: "توازن المهارات", radarIntro: "نظرة سريعة على أقوى المجالات التي قيّمناها.", roleSkills: "مؤشرات مهارات المسار", roleSkillsIntro: "توصيات عامة للمسار، وليست بحثاً حياً في سوق الوظائف.", core: "أساسيات المسار", supporting: "مهارة داعمة", differentiator: "ميزة اختيارية", tools: "أدوات لاستكشافها", toolsIntro: "اقتراحات تعليمية عامة؛ لم نتحقق من اتجاهات ناشئة.", gapTitle: "خريطة فجوات المهارات", possessed: "مهارات أظهرتها بالفعل", improve: "تحتاج إلى تدريب", missing: "لم تظهر بعد", advantage: "ميزات تنافسية محتملة", validate: "تحتاج إلى تحقق", emptyGroup: "لا توجد مهارات في هذه المجموعة بعد.", evidenceCv: "الدليل من السيرة", evidenceAssessment: "الدليل من التقييم", nextStep: "الخطوة المقترحة", skillScore: "نتيجة التقييم", target: "مرجع المسار", marketNotice: "لم نستخدم إعلانات وظائف مباشرة أو استطلاعات أصحاب عمل أو إحصاءات سوق العمل. هذه توصيات عامة للمسار، وليست ترتيباً موثقاً للطلب أو بيانات عن الاتجاهات.", roadmapTitle: "خارطة تطويرك", roadmapIntro: "تسلسل عملي مبني على إجاباتك ومهارات المسار أعلاه.", stage: "المرحلة", duration: "الوتيرة المقترحة", focusLabel: "التركيز", project: "مشروع عملي", outcome: "المحطة", resources: "مصادر التعلّم", markDone: "حدّد المرحلة كمكتملة", completed: "مكتملة", roadmapProgress: "تقدم الخارطة", savingProgress: "جارٍ حفظ تقدم الخارطة…", progressSaveError: "تعذر حفظ تقدم الخارطة. حاول مرة أخرى.", restart: "بدء تقييم جديد", untaken: "لم تُختبر مباشرة في هذا التقييم القصير", radarEmpty: "أجب عن أسئلة أكثر لعرض توازن المهارات.", scoreSuffix: "/ ١٠٠", roleLevel: "المسار المختار", moreDetails: "عرض الأدلة والتوجيه", closeDetails: "إخفاء الأدلة والتوجيه", analysisLabel: "تقييم شخصي", current: "الحالي", targetSeries: "مرجع المسار", noCv: "لا يوجد دليل من السيرة", assessmentOnly: "لم تُختبر مباشرة", aiMode: "تقييم مُنشأ بالذكاء الاصطناعي", prototypeMode: "نموذج تفاعلي · ليس ذكاءً اصطناعياً مباشراً", aiNote: "أُنشئ من مؤشرات السيرة والإجابات؛ لم تُستخدم بيانات سوق مباشرة.", prototypeNote: "نموذج توضيحي: مطابقة كلمات السيرة وقوالب المسار مع تقييم مبسط، وليس تحليلاً بالذكاء الاصطناعي.",
   },
 } as const
 
@@ -30,10 +30,12 @@ const chartConfig = {
 
 const categoryOrder: SkillCategory[] = ["possessed", "improve", "missing", "advantage", "validate"]
 
-export function CareerResultsDashboard({ results, lang, onRestart }: { results: CareerAssessmentResults; lang: Language; onRestart: () => void }) {
+export function CareerResultsDashboard({ results, lang, onRestart, assessmentRecordId }: { results: CareerAssessmentResults; lang: Language; onRestart: () => void; assessmentRecordId: string | null }) {
   const t = copy[lang]
   const [activeSection, setActiveSection] = useState<"overview" | "skills" | "roadmap">("overview")
-  const [completedStages, setCompletedStages] = useState<number[]>([])
+  const [completedStages, setCompletedStages] = useState<number[]>(() => [...new Set(results.roadmapCompletedStages ?? [])].filter((index) => Number.isInteger(index) && index >= 0 && index < results.roadmap.length))
+  const [savingProgress, setSavingProgress] = useState(false)
+  const [progressError, setProgressError] = useState("")
   const scoredSkills = useMemo(() => results.skills.filter((skill) => skill.score !== null), [results.skills])
   const chartSkills = scoredSkills.slice(0, 6).map((skill) => ({
     name: skill.name,
@@ -54,8 +56,35 @@ export function CareerResultsDashboard({ results, lang, onRestart }: { results: 
     { key: "validate", title: t.validate, icon: ShieldCheck },
   ]
 
-  const toggleStage = (index: number) => {
-    setCompletedStages((current) => current.includes(index) ? current.filter((stage) => stage !== index) : [...current, index])
+  const toggleStage = async (index: number) => {
+    if (savingProgress) return
+    const nextStages = completedStages.includes(index)
+      ? completedStages.filter((stage) => stage !== index)
+      : [...completedStages, index].sort((first, second) => first - second)
+
+    if (!assessmentRecordId) {
+      setCompletedStages(nextStages)
+      return
+    }
+
+    setProgressError("")
+    setSavingProgress(true)
+    try {
+      const response = await fetch("/api/career-assessment", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assessmentId: assessmentRecordId, completedStages: nextStages }),
+      })
+      const payload = await response.json().catch(() => null) as { completedStages?: unknown; error?: string } | null
+      if (!response.ok || !Array.isArray(payload?.completedStages)) throw new Error(payload?.error || "Roadmap progress could not be saved.")
+      const savedStages = payload.completedStages.filter((stage): stage is number => typeof stage === "number"
+        && Number.isInteger(stage) && stage >= 0 && stage < results.roadmap.length)
+      setCompletedStages(savedStages)
+    } catch {
+      setProgressError(t.progressSaveError)
+    } finally {
+      setSavingProgress(false)
+    }
   }
 
   return (
@@ -170,9 +199,11 @@ export function CareerResultsDashboard({ results, lang, onRestart }: { results: 
 
       {activeSection === "roadmap" && (
         <section className="career-results-section" aria-label={t.roadmapTab}>
+          {progressError && <p className="career-inline-error" role="alert">{progressError}</p>}
+          {savingProgress && <p className="career-progress-saving" role="status">{t.savingProgress}</p>}
           <div className="career-roadmap-heading"><div><p className="career-results-eyebrow"><BookOpen aria-hidden="true" />{t.roadmapTitle}</p><h2>{results.role}</h2><p>{t.roadmapIntro}</p></div><div className="career-roadmap-progress"><strong>{stageProgress}%</strong><span>{t.roadmapProgress}</span></div></div>
           <div className="career-roadmap-track"><span style={{ width: `${stageProgress}%` }} /></div>
-          <div className="career-roadmap-list">{results.roadmap.map((stage, index) => <RoadmapCard key={`${stage.title}-${index}`} stage={stage} index={index} complete={completedStages.includes(index)} lang={lang} onToggle={() => toggleStage(index)} />)}</div>
+          <div className="career-roadmap-list">{results.roadmap.map((stage, index) => <RoadmapCard key={`${stage.title}-${index}`} stage={stage} index={index} complete={completedStages.includes(index)} busy={savingProgress} lang={lang} onToggle={() => { void toggleStage(index) }} />)}</div>
         </section>
       )}
 
@@ -215,7 +246,7 @@ function EvidenceBlock({ title, content, muted = false }: { title: string; conte
   return <div className={`career-evidence-block ${muted ? "is-muted" : ""}`}><strong>{title}</strong><p>{content}</p></div>
 }
 
-function RoadmapCard({ stage, index, complete, lang, onToggle }: { stage: RoadmapStage; index: number; complete: boolean; lang: Language; onToggle: () => void }) {
+function RoadmapCard({ stage, index, complete, busy, lang, onToggle }: { stage: RoadmapStage; index: number; complete: boolean; busy: boolean; lang: Language; onToggle: () => void }) {
   const t = copy[lang]
   return (
     <article className={`career-roadmap-stage ${complete ? "is-complete" : ""}`}>
@@ -226,7 +257,7 @@ function RoadmapCard({ stage, index, complete, lang, onToggle }: { stage: Roadma
         <div className="career-roadmap-detail-grid"><div><span>{t.project}</span><p>{stage.project}</p></div><div><span>{t.outcome}</span><p>{stage.outcome}</p></div></div>
         {stage.topics.length > 0 && <ul className="career-topic-list">{stage.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>}
         <div className="career-resource-list"><strong>{t.resources}</strong>{stage.resources.map((resource) => <a key={resource.url} href={resource.url} target="_blank" rel="noreferrer">{resource.label}<ExternalLink aria-hidden="true" /></a>)}</div>
-        <button type="button" aria-pressed={complete} className={`button ${complete ? "button-secondary" : "button-outline"} career-stage-toggle`} onClick={onToggle}>{complete ? <CheckCircle2 aria-hidden="true" /> : <Check aria-hidden="true" />}{complete ? t.completed : t.markDone}</button>
+        <button type="button" aria-pressed={complete} className={`button ${complete ? "button-secondary" : "button-outline"} career-stage-toggle`} disabled={busy} onClick={onToggle}>{complete ? <CheckCircle2 aria-hidden="true" /> : <Check aria-hidden="true" />}{complete ? t.completed : t.markDone}</button>
       </div>
     </article>
   )

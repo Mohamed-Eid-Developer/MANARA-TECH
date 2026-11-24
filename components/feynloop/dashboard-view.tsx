@@ -4,8 +4,9 @@ import {
 } from "lucide-react"
 import type { Language } from "./types"
 
-export function DashboardView({ lang, xp, streak, onNavigate, onChallenge }: {
+export function DashboardView({ lang, name, xp, streak, onNavigate, onChallenge }: {
   lang: Language
+  name: string
   xp: number
   streak: number
   onNavigate: (section: "discover" | "analyze" | "roadmap" | "leaderboard") => void
@@ -20,7 +21,7 @@ export function DashboardView({ lang, xp, streak, onNavigate, onChallenge }: {
       <section className="welcome-row">
         <div>
           <p className="eyebrow">{ar ? "الأربعاء، ١٨ يونيو ٢٠٢٥" : "WEDNESDAY, JUNE 18, 2025"}</p>
-          <h1>{ar ? "أهلاً بعودتك، عمر" : "Welcome back, Sara"}<span className="wave-mark">✦</span></h1>
+          <h1>{ar ? `أهلاً بعودتك، ${name}` : `Welcome back, ${name}`}<span className="wave-mark">✦</span></h1>
           <p className="welcome-copy">{ar ? "خطوة صغيرة اليوم، فرق كبير في مستقبلك." : "A small step today makes a big difference in your future."}</p>
         </div>
         <button className="button button-primary" onClick={() => onNavigate("roadmap")}>

@@ -9,7 +9,7 @@ import {
   BrainCircuit, Check, ChevronDown, Compass, Crown, Globe2, LogOut, Menu,
   SearchCheck, Sparkles, Target, X,
 } from "lucide-react"
-import { authClient } from "@/lib/auth/client"
+import { authClient, refreshAuthBoundData } from "@/lib/auth/client"
 import type { Language, Section } from "./types"
 import { HowItWorksSection } from "./how-it-works-section"
 import { LandingExperience } from "./landing-experience"
@@ -51,13 +51,20 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
   const t = copy[lang]
   const [activeSection, setActiveSection] = useState("home")
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { data: account, mutate: refreshAccount } = useSWR<HeaderAccount>("/api/learning", fetchHeaderAccount, { revalidateOnFocus: true, shouldRetryOnError: false })
+  const [accountError, setAccountError] = useState("")
+  const { data: account } = useSWR<HeaderAccount>("/api/learning", fetchHeaderAccount, { revalidateOnFocus: true, shouldRetryOnError: false })
   const accountName = account?.user?.name || account?.user?.email || "MANARA TECH learner"
-  const accountInitials = accountName.split(/[\\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")
+  const accountInitials = accountName.split(/[\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")
 
   const handleHeaderSignOut = async () => {
-    await authClient.signOut()
-    await refreshAccount()
+    setAccountError("")
+    try {
+      const result = await authClient.signOut()
+      if (result.error) throw new Error("sign_out_failed")
+      await refreshAuthBoundData(false)
+    } catch {
+      setAccountError(ar ? "تعذر تسجيل الخروج. حاول مجدداً." : "We couldn’t sign you out. Please try again.")
+    }
   }
 
   useEffect(() => {
@@ -138,6 +145,7 @@ export function PublicHome({ lang, onLanguageChange, onStartJourney }: { lang: L
                 <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>{ar ? "الملف الشخصي" : "Profile"}</Link>
                 <a href="#your-learning-journey" onClick={() => setMobileMenuOpen(false)}>{t.navJourney}</a>
                 <button type="button" onClick={() => void handleHeaderSignOut()}><LogOut size={14} />{ar ? "تسجيل الخروج" : "Log out"}</button>
+                {accountError && <p className="public-account-error" role="alert">{accountError}</p>}
               </div>
             </details>
           ) : (

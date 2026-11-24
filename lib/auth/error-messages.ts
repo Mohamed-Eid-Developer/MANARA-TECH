@@ -34,6 +34,18 @@ const messages = {
   },
 } as const
 
+export function getAuthErrorField(error: unknown, flow: AuthFlow): "name" | "email" | "password" | undefined {
+  if (flow === "forgot") return undefined
+  const shape = error !== null && typeof error === "object" ? error as AuthErrorShape : undefined
+  const code = typeof shape?.code === "string" ? shape.code.toLowerCase() : ""
+  const message = typeof shape?.message === "string" ? shape.message.toLowerCase() : ""
+
+  if (code.includes("email") || code.includes("already_exists") || shape?.status === 409 || message.includes("already exists") || message.includes("use another email")) return "email"
+  if (code.includes("password") || code.includes("invalid_credentials") || code.includes("user_not_found") || shape?.status === 401 || message.includes("invalid credentials") || message.includes("password don’t match") || message.includes("password don't match")) return "password"
+  if (code.includes("name")) return "name"
+  return undefined
+}
+
 export function getAuthErrorMessage(error: unknown, locale: AuthLocale, flow: AuthFlow) {
   const copy = messages[locale]
   const shape = error !== null && typeof error === "object" ? error as AuthErrorShape : undefined
