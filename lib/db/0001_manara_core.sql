@@ -9,7 +9,12 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   streak_best integer NOT NULL DEFAULT 0,
   last_activity_date date,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT user_profiles_interests_array_check CHECK (jsonb_typeof(interests) = 'array'),
+  CONSTRAINT user_profiles_skills_array_check CHECK (jsonb_typeof(skills) = 'array'),
+  CONSTRAINT user_profiles_xp_nonnegative_check CHECK (xp >= 0),
+  CONSTRAINT user_profiles_streak_current_nonnegative_check CHECK (streak_current >= 0),
+  CONSTRAINT user_profiles_streak_best_nonnegative_check CHECK (streak_best >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS resource_bookmarks (
@@ -28,7 +33,9 @@ CREATE TABLE IF NOT EXISTS resource_progress (
   started_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   completed_at timestamptz,
-  PRIMARY KEY (user_id, resource_id)
+  PRIMARY KEY (user_id, resource_id),
+  CONSTRAINT resource_progress_status_check CHECK (status IN ('in_progress', 'completed')),
+  CONSTRAINT resource_progress_percent_check CHECK (percent_complete BETWEEN 0 AND 100)
 );
 
 CREATE TABLE IF NOT EXISTS portfolio_projects (
@@ -40,7 +47,9 @@ CREATE TABLE IF NOT EXISTS portfolio_projects (
   status text NOT NULL DEFAULT 'planned',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, project_id)
+  PRIMARY KEY (user_id, project_id),
+  CONSTRAINT portfolio_projects_technologies_array_check CHECK (jsonb_typeof(technologies) = 'array'),
+  CONSTRAINT portfolio_projects_status_check CHECK (status IN ('planned', 'in_progress', 'completed'))
 );
 
 CREATE TABLE IF NOT EXISTS career_assessment_results (
@@ -58,7 +67,8 @@ CREATE TABLE IF NOT EXISTS career_journeys (
   role text NOT NULL,
   selected_at timestamptz NOT NULL DEFAULT now(),
   ended_at timestamptz,
-  source text NOT NULL DEFAULT 'discovery'
+  source text NOT NULL DEFAULT 'discovery',
+  CONSTRAINT career_journeys_source_check CHECK (source IN ('discovery', 'profile'))
 );
 
 CREATE TABLE IF NOT EXISTS mentor_messages (
@@ -66,14 +76,16 @@ CREATE TABLE IF NOT EXISTS mentor_messages (
   user_id text NOT NULL,
   role text NOT NULL,
   content text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT mentor_messages_role_check CHECK (role IN ('user', 'assistant'))
 );
 
 CREATE TABLE IF NOT EXISTS mentor_usage (
   user_id text NOT NULL,
   usage_date date NOT NULL DEFAULT CURRENT_DATE,
   message_count integer NOT NULL DEFAULT 0,
-  PRIMARY KEY (user_id, usage_date)
+  PRIMARY KEY (user_id, usage_date),
+  CONSTRAINT mentor_usage_message_count_check CHECK (message_count >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS user_achievements (
