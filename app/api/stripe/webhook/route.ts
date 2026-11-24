@@ -7,6 +7,7 @@ import { isPlanKey } from "@/lib/billing/plans"
 import { stripePriceMatchesPlan } from "@/lib/billing/stripe-catalog"
 import { getStripe, getStripeMode } from "@/lib/stripe"
 import { z } from "zod"
+import { logApiFailure } from "@/lib/http/api-guards"
 
 export const runtime = "nodejs"
 
@@ -133,7 +134,8 @@ export async function POST(request: Request) {
     })
 
     return NextResponse.json({ received: true })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/stripe/webhook POST", error)
     return new Response("Subscription sync failed. Stripe can retry this event.", { status: 500 })
   }
 }

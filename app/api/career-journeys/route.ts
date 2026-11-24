@@ -5,21 +5,12 @@ import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
 import { careerJourneys, userProfiles } from "@/lib/db/schema"
 import { CAREER_ROLES } from "@/lib/learning/resources"
+import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 const selectionSchema = z.object({ role: z.enum(CAREER_ROLES) })
-
-function hasSameOrigin(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin) return false
-  try {
-    return new URL(origin).origin === new URL(request.url).origin
-  } catch {
-    return false
-  }
-}
 
 export async function GET() {
   const user = await getAuthenticatedUser()
@@ -52,13 +43,14 @@ export async function GET() {
     return NextResponse.json({ authenticated: true, active, history }, {
       headers: { "Cache-Control": "private, no-store" },
     })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/career-journeys GET", error)
     return NextResponse.json({ error: "Career history is temporarily unavailable." }, { status: 503 })
   }
 }
 
 export async function POST(request: Request) {
-  if (!hasSameOrigin(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
   const user = await getAuthenticatedUser()
   if (!user) return NextResponse.json({ error: "Sign in to save your career path." }, { status: 401 })
 
@@ -113,7 +105,8 @@ export async function POST(request: Request) {
     })
 
     return NextResponse.json({ ok: true, journey })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/career-journeys POST", error)
     return NextResponse.json({ error: "Your career change could not be saved. Please try again." }, { status: 503 })
   }
 }

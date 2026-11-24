@@ -13,6 +13,7 @@ import {
   isValidCareerDiscoveryAnswer,
 } from "@/lib/career-discovery-assessment"
 import type { CareerAssessmentDraft, CareerDiscoveryResult } from "@/lib/career-discovery-types"
+import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -34,60 +35,6 @@ const actionSchema = z.discriminatedUnion("action", [
   }),
 ])
 
-function hasSameOrigin(request: Request) {
-  const origin = request.headers.get("origin")
-  if (!origin) return false
-
-  try {
-    const parsedOrigin = new URL(origin)
-    const requestUrl = new URL(request.url)
-    if ((parsedOrigin.protocol !== "http:" && parsedOrigin.protocol !== "https:") || parsedOrigin.username || parsedOrigin.password || parsedOrigin.origin !== origin) return false
-    if (parsedOrigin.origin === requestUrl.origin) return true
-
-    const forwardedHosts = [
-      request.headers.get("host"),
-      ...(request.headers.get("x-forwarded-host")?.split(",") ?? []),
-    ].map((value) => value?.trim()).filter((value): value is string => Boolean(value))
-    const forwardedProtocols = (request.headers.get("x-forwarded-proto")?.split(",") ?? [])
-      .map((value) => value.trim().toLowerCase())
-      .filter((value) => value === "http" || value === "https")
-
-    if (forwardedHosts.some((host) => {
-      try {
-        const forwardedUrl = new URL(`${parsedOrigin.protocol}//${host}`)
-        return !forwardedUrl.username && !forwardedUrl.password && forwardedUrl.pathname === "/" && forwardedUrl.host === parsedOrigin.host
-      } catch {
-        return false
-      }
-    }) && (forwardedProtocols.includes(parsedOrigin.protocol.slice(0, -1) as "http" | "https") || parsedOrigin.protocol === requestUrl.protocol)) {
-      return true
-    }
-
-    const forwarded = request.headers.get("forwarded") ?? ""
-    for (const element of forwarded.split(/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/)) {
-      try {
-        const parameters = Object.fromEntries(element.split(";").map((part) => {
-          const separator = part.indexOf("=")
-          if (separator < 0) return ["", ""]
-          const key = part.slice(0, separator).trim().toLowerCase()
-          const value = part.slice(separator + 1).trim().replace(/^\"|\"$/g, "")
-          return [key, value]
-        }))
-        const protocol = parameters.proto?.toLowerCase()
-        const host = parameters.host
-        if (!host || (protocol !== "http" && protocol !== "https")) continue
-        const forwardedUrl = new URL(`${protocol}://${host}`)
-        if (!forwardedUrl.username && !forwardedUrl.password && forwardedUrl.pathname === "/" && forwardedUrl.origin === parsedOrigin.origin) return true
-      } catch {
-        continue
-      }
-    }
-
-    return false
-  } catch {
-    return false
-  }
-}
 
 type StoredAssessment = Record<string, unknown> & { status?: string; version?: string }
 
@@ -158,13 +105,14 @@ export async function GET() {
       draft: draftRow ? draftFromRow(draftRow) : null,
       latestResult: resultRow ? resultRow.result as unknown as CareerDiscoveryResult : null,
     }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/career-discovery GET", error)
     return Response.json({ error: "Assessment progress is temporarily unavailable." }, { status: 503, headers: { "Cache-Control": "private, no-store" } })
   }
 }
 
 export async function POST(request: Request) {
-  if (!hasSameOrigin(request)) return Response.json({ error: "This request could not be verified." }, { status: 403 })
+  if (!isSameOriginRequest(request)) return Response.json({ error: "This request could not be verified." }, { status: 403 })
   const body = await request.json().catch(() => null)
   const parsed = actionSchema.safeParse(body)
   if (!parsed.success) return Response.json({ error: "The assessment request is invalid." }, { status: 400 })
@@ -187,9 +135,13 @@ export async function POST(request: Request) {
       if (action.action === "start" && drafts[0]) return Response.json(draftFromRow(drafts[0]))
 
       if (action.action === "start-new") {
-        await Promise.all(drafts.map((row) => db.update(careerAssessmentResults).set({
-          result: { ...asStoredAssessment(row.result), status: "abandoned", abandonedAt: new Date().toISOString() },
-        }).where(and(eq(careerAssessmentResults.id, row.id), eq(careerAssessmentResults.userId, user.id)))))
+        await db.transaction(async (transaction) => {
+          for (const row of drafts) {
+            await transaction.update(careerAssessmentResults).set({
+              result: { ...asStoredAssessment(row.result), status: "abandoned", abandonedAt: new Date().toISOString() },
+            }).where(and(eq(careerAssessmentResults.id, row.id), eq(careerAssessmentResults.userId, user.id)))
+          }
+        })
       }
 
       const initialProgress = {
@@ -278,7 +230,9 @@ export async function POST(request: Request) {
     }
 
     return Response.json({ result, saved: Boolean(user) }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
-    return Response.json({ error: "The assessment could not be saved. Please try again." }, { status: 503, headers: { "Cache-Control": "private, no-store" } })
+  } catch (error) {
+    logApiFailure("api/career-discovery POST", error)
+    return Response.json({ error: "The assessment could not be saved. Please try again." }, { status: 503, headers: { "Cache-Control": "no-store" } })
   }
+
 }

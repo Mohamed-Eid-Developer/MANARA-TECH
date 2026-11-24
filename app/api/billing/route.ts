@@ -5,6 +5,7 @@ import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { getStripeMode, isStripeBillingReady } from "@/lib/stripe"
 import { hasPremiumAccess } from "@/lib/billing/entitlements"
+import { logApiFailure } from "@/lib/http/api-guards"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -52,7 +53,8 @@ export async function GET() {
       stripeMode: getStripeMode(),
       billingReady: isStripeBillingReady(),
     }, { headers: { "Cache-Control": "private, no-store" } })
-  } catch {
+  } catch (error) {
+    logApiFailure("api/billing GET", error)
     return NextResponse.json({ error: "Billing is temporarily unavailable. Please try again." }, {
       status: 503,
       headers: { "Cache-Control": "private, no-store" },
