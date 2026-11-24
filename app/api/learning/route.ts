@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { hasPremiumAccess } from "@/lib/billing/entitlements"
 import { db } from "@/lib/db"
+import { withTransientDatabaseRead } from "@/lib/db/reliability"
 import {
   portfolioProjects, resourceBookmarks, resourceProgress, subscriptions,
   userAchievements, userProfiles,
@@ -39,11 +40,14 @@ const requestSchema = z.discriminatedUnion("action", [
     status: z.enum(["planned", "in_progress", "completed"]),
   }),
   z.object({ action: z.literal("delete-project"), projectId: z.uuid() }),
+  z.object({ action: z.literal("challenge"), challengeId: z.literal("sort-events-created-at"), answerIndex: z.number().int().min(0).max(3) }),
 ])
 
 async function loadSubscription(userId: string) {
-  const [subscription] = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1)
-  return subscription
+  return withTransientDatabaseRead("learning.subscription", async () => {
+    const [subscription] = await db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).limit(1)
+    return subscription
+  })
 }
 
 export async function GET() {
@@ -68,10 +72,10 @@ export async function GET() {
     ])
 
     const [profileRows, bookmarks, progress, projects, subscription] = await Promise.all([
-      db.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).limit(1),
-      db.select({ resourceId: resourceBookmarks.resourceId }).from(resourceBookmarks).where(eq(resourceBookmarks.userId, user.id)),
-      db.select().from(resourceProgress).where(eq(resourceProgress.userId, user.id)),
-      db.select().from(portfolioProjects).where(eq(portfolioProjects.userId, user.id)).orderBy(sql`${portfolioProjects.updatedAt} desc`),
+      withTransientDatabaseRead("learning.profile", () => db.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).limit(1)),
+      withTransientDatabaseRead("learning.bookmarks", () => db.select({ resourceId: resourceBookmarks.resourceId }).from(resourceBookmarks).where(eq(resourceBookmarks.userId, user.id))),
+      withTransientDatabaseRead("learning.progress", () => db.select().from(resourceProgress).where(eq(resourceProgress.userId, user.id))),
+      withTransientDatabaseRead("learning.projects", () => db.select().from(portfolioProjects).where(eq(portfolioProjects.userId, user.id)).orderBy(sql`${portfolioProjects.updatedAt} desc`)),
       loadSubscription(user.id),
     ])
 
@@ -96,17 +100,59 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
-  const user = await getAuthenticatedUser()
-  if (!user) return NextResponse.json({ error: "Sign in to save your learning activity." }, { status: 401 })
-
-  const body = await request.json().catch(() => null)
-  const parsed = requestSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: "Check the submitted learning details and try again." }, { status: 400 })
 
   try {
+    const user = await getAuthenticatedUser()
+    if (!user) return NextResponse.json({ error: "Sign in to save your learning activity." }, { status: 401 })
+
+    const body = await request.json().catch(() => null)
+    const parsed = requestSchema.safeParse(body)
+    if (!parsed.success) return NextResponse.json({ error: "Check the submitted learning details and try again." }, { status: 400 })
+
+    const action = parsed.data
+    if (action.action === "challenge") {
+      if (action.answerIndex !== 0) return NextResponse.json({ error: "That answer is not correct yet." }, { status: 400 })
+
+      const challengeKey = `daily-practice-sort-events:${new Date().toISOString().slice(0, 10)}`
+      const reward = await db.transaction(async (transaction) => {
+        await transaction.insert(userProfiles).values({ userId: user.id }).onConflictDoNothing()
+        const [profile] = await transaction.select().from(userProfiles)
+          .where(eq(userProfiles.userId, user.id)).for("update").limit(1)
+        if (!profile) throw new Error("Learner profile could not be created.")
+
+        const [existingAchievement] = await transaction.select({ achievementKey: userAchievements.achievementKey })
+          .from(userAchievements).where(and(
+            eq(userAchievements.userId, user.id),
+            eq(userAchievements.achievementKey, challengeKey),
+          )).limit(1)
+        if (existingAchievement) return { awarded: false, xp: profile?.xp ?? 0 }
+
+        const [achievement] = await transaction.insert(userAchievements).values({
+          userId: user.id,
+          achievementKey: challengeKey,
+        }).onConflictDoNothing().returning({ achievementKey: userAchievements.achievementKey })
+        if (!achievement) return { awarded: false, xp: profile?.xp ?? 0 }
+
+        const nextStreak = sql<number>`case
+          when ${userProfiles.lastActivityDate} = current_date then ${userProfiles.streakCurrent}
+          when ${userProfiles.lastActivityDate} = current_date - 1 then ${userProfiles.streakCurrent} + 1
+          else 1
+        end`
+        const [updated] = await transaction.update(userProfiles).set({
+          xp: sql`${userProfiles.xp} + 40`,
+          streakCurrent: nextStreak,
+          streakBest: sql`greatest(${userProfiles.streakBest}, ${nextStreak})`,
+          lastActivityDate: sql`current_date`,
+          updatedAt: new Date(),
+        }).where(eq(userProfiles.userId, user.id)).returning({ xp: userProfiles.xp })
+        return { awarded: true, xp: updated?.xp ?? (profile?.xp ?? 0) + 40 }
+      })
+
+      return NextResponse.json({ ok: true, ...reward })
+    }
+
     const subscription = await loadSubscription(user.id)
     const isPremium = hasPremiumAccess(subscription)
-    const action = parsed.data
 
     if (action.action === "save-profile") {
       const profile = await db.transaction(async (transaction) => {

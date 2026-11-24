@@ -1,6 +1,11 @@
 import { generateText, Output } from "ai"
-import { and, desc, eq } from "drizzle-orm"
+import { randomUUID } from "node:crypto"
+import { and, eq } from "drizzle-orm"
 import { db } from "@/lib/db"
+import {
+  createCareerAssessmentDraft, listCareerAssessmentRecords,
+  saveCareerAssessmentResult, updateCareerAssessmentDraft,
+} from "@/lib/career-assessment-persistence"
 import { careerAssessmentResults } from "@/lib/db/schema"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
@@ -53,6 +58,7 @@ const evaluationInputSchema = z.object({
   roleEssentials: z.array(z.string().min(1).max(90)).min(4).max(8),
   questions: z.array(questionSchema).length(6),
   answers: z.array(z.object({ questionId: z.string().min(1).max(16), value: z.string().min(1).max(1000) })).length(6),
+  assessmentRecordId: z.uuid().optional(),
 })
 
 const evaluationSchema = z.object({
@@ -118,18 +124,24 @@ const resourceLibrary: Record<string, { label: string; url: string }[]> = {
   ],
 }
 
-async function saveAssessmentForCurrentUser(role: string, level: string, result: CareerAssessmentResults) {
-  const resultWithProgress: CareerAssessmentResults = { ...result, roadmapCompletedStages: [] }
+async function persistAssessmentDraft(role: string, level: string, assessment: AssessmentBundle, requestId: string) {
   const user = await getAuthenticatedUser()
-  if (!user) return { assessmentRecordId: null, result: resultWithProgress }
-  const [saved] = await db.insert(careerAssessmentResults).values({
-    userId: user.id,
-    role,
-    level,
-    result: resultWithProgress as unknown as Record<string, unknown>,
-  }).returning({ id: careerAssessmentResults.id })
-  if (!saved) throw new Error("The career assessment result was not saved.")
-  return { assessmentRecordId: saved.id, result: resultWithProgress }
+  if (!user) return Response.json({ ...assessment, assessmentRecordId: null, persisted: false }, { headers: { "Cache-Control": "no-store" } })
+
+  const saved = await createCareerAssessmentDraft({ userId: user.id, role, level, requestId, assessment })
+  return Response.json({ ...saved.assessment, assessmentRecordId: saved.id, persisted: true }, { headers: { "Cache-Control": "no-store" } })
+}
+
+async function saveAssessmentForCurrentUser(
+  userId: string | null,
+  role: string,
+  level: string,
+  result: CareerAssessmentResults,
+  answers: { questionId: string; value: string }[],
+  assessment: AssessmentBundle,
+  assessmentId?: string,
+) {
+  return saveCareerAssessmentResult({ userId, role, level, result, answers, assessment, assessmentId })
 }
 
 function redactContactDetails(text: string) {
@@ -161,6 +173,10 @@ async function createAssessment(request: Request) {
   const parsedSetup = z.object({ role: roleSchema, level: levelSchema }).safeParse({ role: form.get("role"), level: form.get("level") })
   if (!parsedSetup.success) return Response.json({ error: "Choose a valid career path and experience level." }, { status: 400 })
   const { role, level } = parsedSetup.data
+  const requestIdValue = form.get("requestId")
+  const requestId = typeof requestIdValue === "string" && z.uuid().safeParse(requestIdValue).success
+    ? requestIdValue
+    : randomUUID()
   const language = form.get("language") === "ar" ? "ar" : "en"
   const file = form.get("cv")
   let resumeText = ""
@@ -191,13 +207,13 @@ async function createAssessment(request: Request) {
   try {
     output = (await generateText({ model: MODEL, output: Output.object({ schema: generationSchema }), prompt })).output
   } catch {
-    return Response.json(createPrototypeAssessment(role, level, resumeText), { headers: { "Cache-Control": "no-store" } })
+    return persistAssessmentDraft(role, level, createPrototypeAssessment(role, level, resumeText), requestId)
   }
-  if (!output) return Response.json(createPrototypeAssessment(role, level, resumeText), { headers: { "Cache-Control": "no-store" } })
+  if (!output) return persistAssessmentDraft(role, level, createPrototypeAssessment(role, level, resumeText), requestId)
 
   const counts = output.questions.reduce<Record<string, number>>((count, question) => ({ ...count, [question.type]: (count[question.type] ?? 0) + 1 }), {})
   if (counts["multiple-choice"] !== 2 || counts.scenario !== 2 || counts["problem-solving"] !== 1 || counts.technical !== 1) {
-    return Response.json(createPrototypeAssessment(role, level, resumeText), { headers: { "Cache-Control": "no-store" } })
+    return persistAssessmentDraft(role, level, createPrototypeAssessment(role, level, resumeText), requestId)
   }
 
   const extractedSkills: ExtractedSkill[] = output.extractedSkills.map((skill) => ({
@@ -205,21 +221,25 @@ async function createAssessment(request: Request) {
     evidence: isEvidenceFromResume(skill.evidence, resumeText) ? skill.evidence : null,
   }))
   const assessment: AssessmentBundle = { mode: "ai", ...output, extractedSkills }
-  return Response.json(assessment, { headers: { "Cache-Control": "no-store" } })
+  return persistAssessmentDraft(role, level, assessment, requestId)
 }
 
 async function evaluateAssessment(request: Request) {
   const body = await request.json().catch(() => null)
   const parsed = evaluationInputSchema.safeParse(body)
   if (!parsed.success) return Response.json({ error: "The assessment answers could not be validated. Review your responses and try again." }, { status: 400 })
-  const { language, role, level, mode, extractedSkills, roleEssentials, questions, answers } = parsed.data
+  const { language, role, level, mode, extractedSkills, roleEssentials, questions, answers, assessmentRecordId } = parsed.data
+  const assessment: AssessmentBundle = { mode, extractedSkills, roleEssentials, questions }
+  const user = await getAuthenticatedUser()
+  if (assessmentRecordId && !user) return Response.json({ error: "Sign in again to save this assessment." }, { status: 401 })
+
   const answerIds = new Set(answers.map((answer) => answer.questionId))
   if (answerIds.size !== questions.length || questions.some((question) => !answerIds.has(question.id))) {
     return Response.json({ error: "Please answer every question before submitting." }, { status: 400 })
   }
   if (mode === "prototype") {
     const results = evaluatePrototypeAssessment({ role, level, extractedSkills, roleEssentials, questions, answers })
-    const saved = await saveAssessmentForCurrentUser(role, level, results)
+    const saved = await saveAssessmentForCurrentUser(user?.id ?? null, role, level, results, answers, assessment, assessmentRecordId)
     return Response.json({ ...saved.result, assessmentRecordId: saved.assessmentRecordId }, { headers: { "Cache-Control": "no-store" } })
   }
 
@@ -288,26 +308,22 @@ async function evaluateAssessment(request: Request) {
     toolsToExplore: output.toolsToExplore,
     roadmap,
   }
-  const saved = await saveAssessmentForCurrentUser(role, level, results)
+  const saved = await saveAssessmentForCurrentUser(user?.id ?? null, role, level, results, answers, assessment, assessmentRecordId)
   return Response.json({ ...saved.result, assessmentRecordId: saved.assessmentRecordId }, { headers: { "Cache-Control": "no-store" } })
 }
 
 export async function GET() {
-  const user = await getAuthenticatedUser()
-  if (!user) {
-    return Response.json({ error: "Sign in to view saved career assessments." }, {
-      status: 401,
-      headers: { "Cache-Control": "private, no-store" },
-    })
-  }
-
   try {
-    const results = await db.select({ id: careerAssessmentResults.id, role: careerAssessmentResults.role, level: careerAssessmentResults.level, result: careerAssessmentResults.result, createdAt: careerAssessmentResults.createdAt })
-      .from(careerAssessmentResults)
-      .where(eq(careerAssessmentResults.userId, user.id))
-      .orderBy(desc(careerAssessmentResults.createdAt))
-      .limit(20)
-    return Response.json({ results }, { headers: { "Cache-Control": "private, no-store" } })
+    const user = await getAuthenticatedUser()
+    if (!user) {
+      return Response.json({ error: "Sign in to view saved career assessments." }, {
+        status: 401,
+        headers: { "Cache-Control": "private, no-store" },
+      })
+    }
+
+    const saved = await listCareerAssessmentRecords(user.id)
+    return Response.json(saved, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error) {
     logApiFailure("api/career-assessment GET", error)
     return Response.json({ error: "Saved assessments are temporarily unavailable." }, {
@@ -325,6 +341,26 @@ export async function PATCH(request: Request) {
     if (!user) return Response.json({ error: "Sign in to save roadmap progress." }, { status: 401 })
 
     const body = await request.json().catch(() => null)
+    const progressSchema = z.object({
+      action: z.literal("save-progress"),
+      assessmentId: z.uuid(),
+      currentIndex: z.number().int().min(0).max(5),
+      answers: z.record(z.string().min(1).max(16), z.string().max(1000)),
+    })
+    const progressParsed = progressSchema.safeParse(body)
+    if (progressParsed.success) {
+      const saved = await updateCareerAssessmentDraft({
+        userId: user.id,
+        assessmentId: progressParsed.data.assessmentId,
+        currentIndex: progressParsed.data.currentIndex,
+        answers: progressParsed.data.answers,
+      })
+      if (saved.kind === "not-found") return Response.json({ error: "That saved assessment could not be found." }, { status: 404 })
+      if (saved.kind === "conflict") return Response.json({ error: "This assessment can no longer be updated." }, { status: 409 })
+      if (saved.kind === "invalid") return Response.json({ error: "One or more assessment answers are invalid." }, { status: 400 })
+      return Response.json({ saved: true }, { headers: { "Cache-Control": "no-store" } })
+    }
+
     const parsed = z.object({
       assessmentId: z.uuid(),
       completedStages: z.array(z.number().int().min(0).max(3)).max(4),
@@ -366,7 +402,7 @@ export async function PATCH(request: Request) {
     return Response.json({ ok: true, completedStages: outcome.completedStages }, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     logApiFailure("api/career-assessment PATCH", error)
-    return Response.json({ error: "Roadmap progress could not be saved. Please try again." }, { status: 503 })
+    return Response.json({ error: "Assessment progress could not be saved. Please try again." }, { status: 503 })
   }
 }
 

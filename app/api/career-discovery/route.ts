@@ -2,7 +2,8 @@ import { and, desc, eq } from "drizzle-orm"
 import { z } from "zod"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
-import { careerAssessmentResults } from "@/lib/db/schema"
+import { withTransientDatabaseRead } from "@/lib/db/reliability"
+import { careerAssessmentResults, userProfiles } from "@/lib/db/schema"
 import {
   CAREER_DISCOVERY_LEVEL,
   CAREER_DISCOVERY_ROLE,
@@ -58,7 +59,7 @@ function safeStoredAnswers(value: unknown): Record<string, string> {
 }
 
 async function getUserRows(userId: string) {
-  return db.select({
+  return withTransientDatabaseRead("career-discovery.records", () => db.select({
     id: careerAssessmentResults.id,
     role: careerAssessmentResults.role,
     level: careerAssessmentResults.level,
@@ -67,7 +68,7 @@ async function getUserRows(userId: string) {
   }).from(careerAssessmentResults)
     .where(eq(careerAssessmentResults.userId, userId))
     .orderBy(desc(careerAssessmentResults.createdAt))
-    .limit(40)
+    .limit(40))
 }
 
 function draftFromRow(row: { id: string; result: Record<string, unknown> }): CareerAssessmentDraft {
@@ -126,22 +127,35 @@ export async function POST(request: Request) {
         return Response.json({ assessmentId: null, currentIndex: 0, answers: {}, questions: getCareerDiscoveryQuestions(), persisted: false })
       }
 
-      const rows = await getUserRows(user.id)
-      const drafts = rows.filter((row) => {
-        const stored = asStoredAssessment(row.result)
-        return stored.version === CAREER_DISCOVERY_VERSION && stored.status === "in_progress"
-      })
+      const started = await db.transaction(async (transaction) => {
+        await transaction.insert(userProfiles).values({ userId: user.id }).onConflictDoNothing()
+        await transaction.select({ userId: userProfiles.userId }).from(userProfiles)
+          .where(eq(userProfiles.userId, user.id)).for("update").limit(1)
 
-      if (action.action === "start" && drafts[0]) return Response.json(draftFromRow(drafts[0]))
+        const rows = await transaction.select({
+          id: careerAssessmentResults.id,
+          role: careerAssessmentResults.role,
+          level: careerAssessmentResults.level,
+          result: careerAssessmentResults.result,
+          createdAt: careerAssessmentResults.createdAt,
+        }).from(careerAssessmentResults)
+          .where(eq(careerAssessmentResults.userId, user.id))
+          .orderBy(desc(careerAssessmentResults.createdAt))
+          .limit(40)
+        const drafts = rows.filter((row) => {
+          const stored = asStoredAssessment(row.result)
+          return stored.version === CAREER_DISCOVERY_VERSION && stored.status === "in_progress"
+        })
 
-      const initialProgress = {
-        version: CAREER_DISCOVERY_VERSION,
-        status: "in_progress",
-        currentIndex: 0,
-        answers: {},
-        updatedAt: new Date().toISOString(),
-      }
-      const [created] = await db.transaction(async (transaction) => {
+        if (action.action === "start" && drafts[0]) return { kind: "existing" as const, row: drafts[0] }
+
+        const initialProgress = {
+          version: CAREER_DISCOVERY_VERSION,
+          status: "in_progress",
+          currentIndex: 0,
+          answers: {},
+          updatedAt: new Date().toISOString(),
+        }
         if (action.action === "start-new") {
           for (const row of drafts) {
             await transaction.update(careerAssessmentResults).set({
@@ -150,16 +164,19 @@ export async function POST(request: Request) {
           }
         }
 
-        return transaction.insert(careerAssessmentResults).values({
+        const [created] = await transaction.insert(careerAssessmentResults).values({
           userId: user.id,
           role: CAREER_DISCOVERY_ROLE,
           level: CAREER_DISCOVERY_LEVEL,
           result: initialProgress,
         }).returning({ id: careerAssessmentResults.id })
+        if (!created) throw new Error("Assessment draft could not be created.")
+        return { kind: "created" as const, id: created.id }
       })
 
+      if (started.kind === "existing") return Response.json(draftFromRow(started.row))
       return Response.json({
-        assessmentId: created.id,
+        assessmentId: started.id,
         currentIndex: 0,
         answers: {},
         questions: getCareerDiscoveryQuestions(),
@@ -171,62 +188,65 @@ export async function POST(request: Request) {
       if (!user) return Response.json({ error: "Sign in to save assessment progress." }, { status: 401 })
       if (!validAnswers(action.answers, false)) return Response.json({ error: "One or more assessment answers are invalid." }, { status: 400 })
 
-      const [row] = await db.select({ result: careerAssessmentResults.result })
-        .from(careerAssessmentResults)
-        .where(and(eq(careerAssessmentResults.id, action.assessmentId), eq(careerAssessmentResults.userId, user.id)))
-        .limit(1)
-      const stored = row ? asStoredAssessment(row.result) : null
-      if (!stored || stored.version !== CAREER_DISCOVERY_VERSION || stored.status !== "in_progress") {
-        return Response.json({ error: "This assessment can no longer be updated." }, { status: 409 })
-      }
+      const saved = await db.transaction(async (transaction) => {
+        const [row] = await transaction.select({ result: careerAssessmentResults.result })
+          .from(careerAssessmentResults)
+          .where(and(eq(careerAssessmentResults.id, action.assessmentId), eq(careerAssessmentResults.userId, user.id)))
+          .for("update")
+          .limit(1)
+        const stored = row ? asStoredAssessment(row.result) : null
+        if (!stored || stored.version !== CAREER_DISCOVERY_VERSION || stored.status !== "in_progress") return false
 
-      const [updated] = await db.update(careerAssessmentResults).set({
-        result: {
-          ...stored,
-          status: "in_progress",
-          currentIndex: action.currentIndex,
-          answers: action.answers,
-          updatedAt: new Date().toISOString(),
-        },
-      }).where(and(eq(careerAssessmentResults.id, action.assessmentId), eq(careerAssessmentResults.userId, user.id)))
-        .returning({ id: careerAssessmentResults.id })
+        const [updated] = await transaction.update(careerAssessmentResults).set({
+          result: {
+            ...stored,
+            status: "in_progress",
+            currentIndex: action.currentIndex,
+            answers: action.answers,
+            updatedAt: new Date().toISOString(),
+          },
+        }).where(and(eq(careerAssessmentResults.id, action.assessmentId), eq(careerAssessmentResults.userId, user.id)))
+          .returning({ id: careerAssessmentResults.id })
+        return Boolean(updated)
+      })
 
-      if (!updated) return Response.json({ error: "Assessment progress could not be saved." }, { status: 503 })
+      if (!saved) return Response.json({ error: "This assessment can no longer be updated." }, { status: 409 })
       return Response.json({ saved: true })
     }
 
     if (!validAnswers(action.answers, true)) return Response.json({ error: "Please answer all 12 questions before submitting." }, { status: 400 })
     if (action.assessmentId && !user) return Response.json({ error: "Sign in again to save this assessment." }, { status: 401 })
+    if (user && !action.assessmentId) return Response.json({ error: "Start a saved assessment before submitting your answers." }, { status: 400 })
 
     const result = evaluateCareerDiscovery(action.answers)
-    if (user) {
-      if (action.assessmentId) {
-        const [row] = await db.select({ result: careerAssessmentResults.result })
+    if (user && action.assessmentId) {
+      const outcome = await db.transaction(async (transaction) => {
+        const [row] = await transaction.select({ result: careerAssessmentResults.result })
           .from(careerAssessmentResults)
-          .where(and(eq(careerAssessmentResults.id, action.assessmentId), eq(careerAssessmentResults.userId, user.id)))
+          .where(and(eq(careerAssessmentResults.id, action.assessmentId!), eq(careerAssessmentResults.userId, user.id)))
+          .for("update")
           .limit(1)
         const stored = row ? asStoredAssessment(row.result) : null
-        if (!stored || stored.version !== CAREER_DISCOVERY_VERSION || stored.status !== "in_progress") {
-          return Response.json({ error: "This assessment can no longer be submitted." }, { status: 409 })
-        }
+        if (!stored || stored.version !== CAREER_DISCOVERY_VERSION) return { kind: "not-found" as const }
+        if (stored.status === "completed") return { kind: "already-completed" as const, result: stored }
+        if (stored.status !== "in_progress") return { kind: "conflict" as const }
 
-        const [updated] = await db.update(careerAssessmentResults).set({
+        const [updated] = await transaction.update(careerAssessmentResults).set({
           role: CAREER_DISCOVERY_ROLE,
           level: CAREER_DISCOVERY_LEVEL,
-          result: result as unknown as Record<string, unknown>,
-        }).where(and(eq(careerAssessmentResults.id, action.assessmentId), eq(careerAssessmentResults.userId, user.id)))
+          result: {
+            ...result,
+            version: CAREER_DISCOVERY_VERSION,
+            status: "completed",
+            submittedAnswers: action.answers,
+          } as unknown as Record<string, unknown>,
+        }).where(and(eq(careerAssessmentResults.id, action.assessmentId!), eq(careerAssessmentResults.userId, user.id)))
           .returning({ id: careerAssessmentResults.id })
-        if (!updated) return Response.json({ error: "Your assessment result could not be saved." }, { status: 503 })
-      } else {
-        await db.insert(careerAssessmentResults).values({
-          userId: user.id,
-          role: CAREER_DISCOVERY_ROLE,
-          level: CAREER_DISCOVERY_LEVEL,
-          result: result as unknown as Record<string, unknown>,
-        })
-      }
-    } else if (action.assessmentId) {
-      return Response.json({ error: "Sign in again to save this assessment." }, { status: 401 })
+        return updated ? { kind: "saved" as const } : { kind: "not-found" as const }
+      })
+      if (outcome.kind === "not-found") return Response.json({ error: "That assessment could not be found." }, { status: 404 })
+      if (outcome.kind === "conflict") return Response.json({ error: "This assessment can no longer be submitted." }, { status: 409 })
+      if (outcome.kind === "already-completed") return Response.json({ result: outcome.result, saved: true }, { headers: { "Cache-Control": "private, no-store" } })
     }
 
     return Response.json({ result, saved: Boolean(user) }, { headers: { "Cache-Control": "private, no-store" } })

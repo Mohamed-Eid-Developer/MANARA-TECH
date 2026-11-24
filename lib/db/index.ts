@@ -16,6 +16,25 @@ function neonEndpointId(value: string, variableName: string) {
   }
 }
 
+let databaseUrl: URL
+try {
+  databaseUrl = new URL(connectionString)
+} catch {
+  throw new Error("DATABASE_URL must be a valid Neon URL.")
+}
+
+if (databaseUrl.protocol !== "postgres:" && databaseUrl.protocol !== "postgresql:") {
+  throw new Error("DATABASE_URL must use the PostgreSQL protocol.")
+}
+
+if (["prefer", "require", "verify-ca"].includes(databaseUrl.searchParams.get("sslmode") ?? "")) {
+  databaseUrl.searchParams.set("sslmode", "verify-full")
+}
+
+if (process.env.VERCEL && !databaseUrl.hostname.includes("-pooler.")) {
+  throw new Error("DATABASE_URL must use the existing Neon pooled endpoint in Vercel.")
+}
+
 const authBaseUrl = process.env.NEON_AUTH_BASE_URL
 if (authBaseUrl && neonEndpointId(connectionString, "DATABASE_URL") !== neonEndpointId(authBaseUrl, "NEON_AUTH_BASE_URL")) {
   throw new Error("DATABASE_URL and NEON_AUTH_BASE_URL target different Neon endpoints. Check the active branch configuration.")
@@ -34,7 +53,6 @@ type DatabaseGlobal = typeof globalThis & {
 const globalForDatabase = globalThis as DatabaseGlobal
 const existingPool = globalForDatabase.manaraTechPool
 if (existingPool && globalForDatabase.manaraTechConnectionString !== connectionString) {
-  existingPool.on("error", logPoolError)
   globalForDatabase.manaraTechPool = undefined
   globalForDatabase.manaraTechConnectionString = undefined
   void existingPool.end().catch(logPoolError)
@@ -42,16 +60,19 @@ if (existingPool && globalForDatabase.manaraTechConnectionString !== connectionS
 
 const cachedPool = globalForDatabase.manaraTechPool
 export const pool = cachedPool ?? new Pool({
-  connectionString,
-  max: 5,
-  idleTimeoutMillis: 20_000,
+  connectionString: databaseUrl.toString(),
+  max: process.env.VERCEL ? 1 : 5,
+  connectionTimeoutMillis: 5_000,
+  idleTimeoutMillis: 10_000,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10_000,
+  maxLifetimeSeconds: 300,
+  statement_timeout: 15_000,
 })
 
 if (!cachedPool) pool.on("error", logPoolError)
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDatabase.manaraTechPool = pool
-  globalForDatabase.manaraTechConnectionString = connectionString
-}
+globalForDatabase.manaraTechPool = pool
+globalForDatabase.manaraTechConnectionString = connectionString
 
 export const db = drizzle(pool, { schema })
