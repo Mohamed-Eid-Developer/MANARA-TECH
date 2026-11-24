@@ -412,27 +412,23 @@ function MentorView({ lang }: { lang: Language }) {
   const t = titles[lang]
   const { data, error, isLoading, mutate } = useSWR<MentorPayload>("/api/mentor", fetchJson)
   const [prompt, setPrompt] = useState("")
-  const [requestId, setRequestId] = useState<string | null>(null)
   const [notice, setNotice] = useState("")
   const [busy, setBusy] = useState(false)
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!prompt.trim() || busy) return
-    const activeRequestId = requestId ?? crypto.randomUUID()
-    setRequestId(activeRequestId)
     setBusy(true)
     setNotice("")
     try {
       const response = await fetch("/api/mentor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, language: lang, requestId: activeRequestId }),
+        body: JSON.stringify({ prompt, language: lang }),
       })
       const payload = await response.json()
       if (!response.ok) throw new Error(payload.error || t.error)
       setPrompt("")
-      setRequestId(null)
       await mutate()
     } catch (sendError) {
       setNotice(sendError instanceof Error ? sendError.message : t.error)
@@ -453,7 +449,7 @@ function MentorView({ lang }: { lang: Language }) {
         {data.messages.map((message) => <article className={`mentor-message ${message.role === "user" ? "from-user" : "from-mentor"}`} key={message.id}><span>{message.role === "user" ? (ar ? "أنت" : "You") : (ar ? "مرشد MANARA TECH" : "MANARA TECH mentor")}</span><p>{message.content}</p></article>)}
         {busy && <p className="learning-status" role="status"><LoaderCircle className="learning-spinner" size={16} />{ar ? "يفكر المرشد في إجابة…" : "Your mentor is thinking…"}</p>}
       </div>
-      <form className="mentor-composer" onSubmit={send}><label htmlFor="mentor-prompt" className="sr-only">{t.mentorPlaceholder}</label><textarea id="mentor-prompt" value={prompt} onChange={(event) => { const nextPrompt = event.target.value; setPrompt(nextPrompt); if (nextPrompt.trim() !== prompt.trim()) setRequestId(null) }} rows={3} maxLength={1200} placeholder={t.mentorPlaceholder} disabled={busy || data.remaining === 0} /><div className="mentor-composer-footer"><p>{t.mentorPrivacy}</p><button className="button button-primary" type="submit" disabled={busy || !prompt.trim() || data.remaining === 0}>{busy ? <LoaderCircle className="learning-spinner" size={15} /> : <MessageCircle size={15} />}{t.askMentor}</button></div></form>
+      <form className="mentor-composer" onSubmit={send}><label htmlFor="mentor-prompt" className="sr-only">{t.mentorPlaceholder}</label><textarea id="mentor-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={3} maxLength={1200} placeholder={t.mentorPlaceholder} disabled={busy || data.remaining === 0} /><div className="mentor-composer-footer"><p>{t.mentorPrivacy}</p><button className="button button-primary" type="submit" disabled={busy || !prompt.trim() || data.remaining === 0}>{busy ? <LoaderCircle className="learning-spinner" size={15} /> : <MessageCircle size={15} />}{t.askMentor}</button></div></form>
       {notice && <p className="learning-status is-error" role="alert">{notice}</p>}
     </section>}
   </div>
