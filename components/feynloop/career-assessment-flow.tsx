@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ChangeEvent } from "react"
+import useSWR from "swr"
 import {
   ArrowLeft, ArrowRight, BarChart3, BrainCircuit, Check, CheckCircle2,
   ChevronRight, FileText, Lightbulb, LoaderCircle, LockKeyhole, Sparkles,
@@ -14,14 +15,50 @@ import type { Language } from "./types"
 
 const MAX_CV_SIZE = 5 * 1024 * 1024
 
+type SavedAssessmentRecord = {
+  id: string
+  role: string
+  createdAt: string
+  result: CareerAssessmentResults
+}
+
+type SavedAssessmentsResponse = { results: SavedAssessmentRecord[] }
+
+function isCareerAssessmentResult(value: unknown): value is CareerAssessmentResults {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false
+  const result = value as Partial<CareerAssessmentResults>
+  return (result.mode === "ai" || result.mode === "prototype")
+    && typeof result.role === "string"
+    && Array.isArray(result.roadmap)
+}
+
+function isSavedAssessmentRecord(value: unknown): value is SavedAssessmentRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false
+  const record = value as Record<string, unknown>
+  return typeof record.id === "string"
+    && typeof record.role === "string"
+    && typeof record.createdAt === "string"
+    && isCareerAssessmentResult(record.result)
+}
+
+async function fetchSavedAssessments(url: string): Promise<SavedAssessmentsResponse> {
+  const response = await fetch(url, { cache: "no-store" })
+  const payload = await response.json().catch(() => null) as { results?: unknown; error?: string } | null
+  if (response.status === 401) return { results: [] }
+  if (!response.ok) throw new Error(payload?.error || "Saved assessments are temporarily unavailable.")
+  return {
+    results: Array.isArray(payload?.results) ? payload.results.filter(isSavedAssessmentRecord) : [],
+  }
+}
+
 type FlowStage = "setup" | "generating" | "assessment" | "review" | "evaluating" | "results"
 
 const copy = {
   en: {
-    eyebrow: "PERSONALIZED CAREER INTELLIGENCE", title: "Analyze your career fit", intro: "Compare your experience with a target role, then validate your skills with a short, tailored assessment.", sample: "PERSONALIZED SKILL ASSESSMENT", aiMode: "AI-generated assessment", prototypeMode: "Prototype sample · rule-based, not live AI", role: "Target career", level: "Target level", selectRole: "Choose a role", intern: "Intern", entry: "Entry-level", junior: "Junior", uploadTitle: "Add your CV", uploadDesc: "Upload a PDF to extract the skills and experience relevant to your selected path.", browse: "Choose a PDF", noFile: "No file selected", runAnalysis: "I Want to See My Analysis", privacy: "PDF text and your answers are not saved. If you are signed in, your final career assessment result is securely saved to your account; otherwise it stays in this page session.", fileTypeError: "Please choose a PDF file.", fileSizeError: "Please choose a PDF smaller than 5 MB.", selectRoleError: "Choose a career path to continue.", genericError: "We could not prepare your assessment right now. Please try again.", levelNote: "Six questions · about 5 minutes · no timer", assessmentEyebrow: "SKILL VALIDATION", loadingTitle: "Building your assessment", loadingBody: "We’re identifying CV skills and preparing questions around your chosen role.", loadingStep1: "Reading career signals", loadingStep2: "Tuning question difficulty", loadingStep3: "Preparing your assessment", question: "Question", of: "of", progress: "Assessment progress", cvSignal: "From your CV", roleFoundation: "Role foundation", type: { "multiple-choice": "Choose the best answer", scenario: "Practical scenario", "problem-solving": "Problem solving", technical: "Technical fundamentals" }, responsePlaceholder: "Explain your approach and the trade-offs you would consider…", previous: "Previous", next: "Continue", review: "Review answers", reviewEyebrow: "FINAL CHECK", reviewTitle: "Review before submitting", reviewIntro: "Take a moment to check your answers. You can edit any response before evaluation.", edit: "Edit answer", unanswered: "No answer yet", submit: "Evaluate my answers", evaluatingTitle: "Evaluating your skill profile", evaluatingBody: "We’re comparing demonstrated understanding with the skills in your CV and your selected role.", resultEyebrow: "YOUR CAREER INTELLIGENCE REPORT", questionTypes: "A mix of applied scenarios, problem solving, and technical fundamentals.", backToSetup: "Back to setup", cancel: "Back", fileHint: "PDF · up to 5 MB", step1: "CV + role", step2: "Assessment", step3: "Your profile", assessmentTitle: "Your personalized assessment", assessmentIntro: "Questions are based on your CV signals, role fundamentals, and selected experience level.", noCvContext: "No CV was attached. This assessment focuses on the selected role’s fundamentals.", tailored: "Tailored to", retry: "Try again", prototypeNote: "Rule-based prototype using CV keyword matches and role question templates; no live AI was used.", uploadPrivacy: "Session only — nothing is saved in this demo profile.", finish: "See my results",
+    eyebrow: "PERSONALIZED CAREER INTELLIGENCE", title: "Analyze your career fit", intro: "Compare your experience with a target role, then validate your skills with a short, tailored assessment.", sample: "PERSONALIZED SKILL ASSESSMENT", aiMode: "AI-generated assessment", prototypeMode: "Prototype sample · rule-based, not live AI", role: "Target career", level: "Target level", selectRole: "Choose a role", intern: "Intern", entry: "Entry-level", junior: "Junior", uploadTitle: "Add your CV", uploadDesc: "Upload a PDF to extract the skills and experience relevant to your selected path.", browse: "Choose a PDF", noFile: "No file selected", runAnalysis: "I Want to See My Analysis", privacy: "PDF text and your answers are not saved. If you are signed in, your final career assessment result is securely saved to your account; otherwise it stays in this page session.", fileTypeError: "Please choose a PDF file.", fileSizeError: "Please choose a PDF smaller than 5 MB.", selectRoleError: "Choose a career path to continue.", genericError: "We could not prepare your assessment right now. Please try again.", levelNote: "Six questions · about 5 minutes · no timer", assessmentEyebrow: "SKILL VALIDATION", loadingTitle: "Building your assessment", loadingBody: "We’re identifying CV skills and preparing questions around your chosen role.", loadingStep1: "Reading career signals", loadingStep2: "Tuning question difficulty", loadingStep3: "Preparing your assessment", question: "Question", of: "of", progress: "Assessment progress", cvSignal: "From your CV", roleFoundation: "Role foundation", type: { "multiple-choice": "Choose the best answer", scenario: "Practical scenario", "problem-solving": "Problem solving", technical: "Technical fundamentals" }, responsePlaceholder: "Explain your approach and the trade-offs you would consider…", previous: "Previous", next: "Continue", review: "Review answers", reviewEyebrow: "FINAL CHECK", reviewTitle: "Review before submitting", reviewIntro: "Take a moment to check your answers. You can edit any response before evaluation.", edit: "Edit answer", unanswered: "No answer yet", submit: "Evaluate my answers", evaluatingTitle: "Evaluating your skill profile", evaluatingBody: "We’re comparing demonstrated understanding with the skills in your CV and your selected role.", resultEyebrow: "YOUR CAREER INTELLIGENCE REPORT", questionTypes: "A mix of applied scenarios, problem solving, and technical fundamentals.", backToSetup: "Back to setup", cancel: "Back", fileHint: "PDF · up to 5 MB", step1: "CV + role", step2: "Assessment", step3: "Your profile", assessmentTitle: "Your personalized assessment", assessmentIntro: "Questions are based on your CV signals, role fundamentals, and selected experience level.", noCvContext: "No CV was attached. This assessment focuses on the selected role’s fundamentals.", tailored: "Tailored to", retry: "Try again", prototypeNote: "Rule-based prototype using CV keyword matches and role question templates; no live AI was used.", uploadPrivacy: "Your CV text and in-progress answers are not stored. If you are signed in, your final result is saved to your account; guest results remain in this session.", savedAssessment: "Latest saved assessment", viewSavedAssessment: "View saved assessment", savedAssessmentsError: "Saved assessments could not be loaded. Please try again.", finish: "See my results",
   },
   ar: {
-    eyebrow: "تحليل مهني شخصي", title: "حلّل مدى توافقك المهني", intro: "قارن خبراتك بالمسار المستهدف، ثم تحقق من مهاراتك عبر تقييم قصير ومخصص.", sample: "تقييم مهارات شخصي", aiMode: "تقييم مُنشأ بالذكاء الاصطناعي", prototypeMode: "نموذج تفاعلي · قواعد ثابتة وليس ذكاءً اصطناعياً مباشراً", role: "المسار المستهدف", level: "المستوى المستهدف", selectRole: "اختر مساراً", intern: "متدرب", entry: "مبتدئ", junior: "مبتدئ متقدم", uploadTitle: "أضف سيرتك الذاتية", uploadDesc: "ارفع ملف PDF لاستخراج المهارات والخبرات المناسبة للمسار المختار.", browse: "اختر ملف PDF", noFile: "لم يتم اختيار ملف", runAnalysis: "أريد رؤية تحليلي", privacy: "لا يُحفظ نص السيرة أو إجاباتك. إذا سجلت الدخول، تُحفظ نتيجة التقييم النهائية بأمان في حسابك؛ وإلا فتبقى ضمن جلسة الصفحة.", fileTypeError: "يرجى اختيار ملف PDF.", fileSizeError: "اختر ملف PDF أصغر من ٥ ميغابايت.", selectRoleError: "اختر مساراً مهنياً للمتابعة.", genericError: "تعذر إعداد التقييم الآن. حاول مرة أخرى.", levelNote: "٦ أسئلة · نحو ٥ دقائق · بلا مؤقت", assessmentEyebrow: "التحقق من المهارات", loadingTitle: "نُعدّ تقييمك", loadingBody: "نستخرج مؤشرات المهارات من السيرة ونُعدّ أسئلة مرتبطة بالمسار المختار.", loadingStep1: "قراءة مؤشرات الخبرة", loadingStep2: "ملاءمة صعوبة الأسئلة", loadingStep3: "إعداد التقييم", question: "السؤال", of: "من", progress: "تقدم التقييم", cvSignal: "من سيرتك", roleFoundation: "أساسيات المسار", type: { "multiple-choice": "اختر أفضل إجابة", scenario: "سيناريو عملي", "problem-solving": "حل المشكلات", technical: "أساسيات تقنية" }, responsePlaceholder: "اشرح طريقتك والمفاضلات التي ستأخذها في الحسبان…", previous: "السابق", next: "متابعة", review: "مراجعة الإجابات", reviewEyebrow: "مراجعة أخيرة", reviewTitle: "راجع إجاباتك قبل الإرسال", reviewIntro: "تحقق من إجاباتك، ويمكنك تعديل أي إجابة قبل التقييم.", edit: "تعديل الإجابة", unanswered: "لا توجد إجابة بعد", submit: "قيّم إجاباتي", evaluatingTitle: "نقيّم ملف مهاراتك", evaluatingBody: "نقارن الفهم الذي أظهرته بمهارات سيرتك والمسار المختار.", resultEyebrow: "تقريرك المهني", questionTypes: "مزيج من السيناريوهات التطبيقية وحل المشكلات والأساسيات التقنية.", backToSetup: "العودة للإعداد", cancel: "رجوع", fileHint: "PDF · حتى ٥ ميغابايت", step1: "السيرة والمسار", step2: "التقييم", step3: "ملفك المهني", assessmentTitle: "تقييمك الشخصي", assessmentIntro: "الأسئلة مبنية على مؤشرات سيرتك وأساسيات المسار ومستوى الخبرة المختار.", noCvContext: "لم تُرفق سيرة ذاتية؛ يركز التقييم على أساسيات المسار المختار.", tailored: "مخصص لـ", retry: "حاول مرة أخرى", prototypeNote: "نموذج قائم على مطابقة كلمات السيرة وأسئلة المسار؛ لم يُستخدم ذكاء اصطناعي مباشر.", uploadPrivacy: "للجلسة فقط — لن تُحفظ بيانات الملف التجريبي.", finish: "شاهد نتائجي",
+    eyebrow: "تحليل مهني شخصي", title: "حلّل مدى توافقك المهني", intro: "قارن خبراتك بالمسار المستهدف، ثم تحقق من مهاراتك عبر تقييم قصير ومخصص.", sample: "تقييم مهارات شخصي", aiMode: "تقييم مُنشأ بالذكاء الاصطناعي", prototypeMode: "نموذج تفاعلي · قواعد ثابتة وليس ذكاءً اصطناعياً مباشراً", role: "المسار المستهدف", level: "المستوى المستهدف", selectRole: "اختر مساراً", intern: "متدرب", entry: "مبتدئ", junior: "مبتدئ متقدم", uploadTitle: "أضف سيرتك الذاتية", uploadDesc: "ارفع ملف PDF لاستخراج المهارات والخبرات المناسبة للمسار المختار.", browse: "اختر ملف PDF", noFile: "لم يتم اختيار ملف", runAnalysis: "أريد رؤية تحليلي", privacy: "لا يُحفظ نص السيرة أو إجاباتك. إذا سجلت الدخول، تُحفظ نتيجة التقييم النهائية بأمان في حسابك؛ وإلا فتبقى ضمن جلسة الصفحة.", fileTypeError: "يرجى اختيار ملف PDF.", fileSizeError: "اختر ملف PDF أصغر من ٥ ميغابايت.", selectRoleError: "اختر مساراً مهنياً للمتابعة.", genericError: "تعذر إعداد التقييم الآن. حاول مرة أخرى.", levelNote: "٦ أسئلة · نحو ٥ دقائق · بلا مؤقت", assessmentEyebrow: "التحقق من المهارات", loadingTitle: "نُعدّ تقييمك", loadingBody: "نستخرج مؤشرات المهارات من السيرة ونُعدّ أسئلة مرتبطة بالمسار المختار.", loadingStep1: "قراءة مؤشرات الخبرة", loadingStep2: "ملاءمة صعوبة الأسئلة", loadingStep3: "إعداد التقييم", question: "السؤال", of: "من", progress: "تقدم التقييم", cvSignal: "من سيرتك", roleFoundation: "أساسيات المسار", type: { "multiple-choice": "اختر أفضل إجابة", scenario: "سيناريو عملي", "problem-solving": "حل المشكلات", technical: "أساسيات تقنية" }, responsePlaceholder: "اشرح طريقتك والمفاضلات التي ستأخذها في الحسبان…", previous: "السابق", next: "متابعة", review: "مراجعة الإجابات", reviewEyebrow: "مراجعة أخيرة", reviewTitle: "راجع إجاباتك قبل الإرسال", reviewIntro: "تحقق من إجاباتك، ويمكنك تعديل أي إجابة قبل التقييم.", edit: "تعديل الإجابة", unanswered: "لا توجد إجابة بعد", submit: "قيّم إجاباتي", evaluatingTitle: "نقيّم ملف مهاراتك", evaluatingBody: "نقارن الفهم الذي أظهرته بمهارات سيرتك والمسار المختار.", resultEyebrow: "تقريرك المهني", questionTypes: "مزيج من السيناريوهات التطبيقية وحل المشكلات والأساسيات التقنية.", backToSetup: "العودة للإعداد", cancel: "رجوع", fileHint: "PDF · حتى ٥ ميغابايت", step1: "السيرة والمسار", step2: "التقييم", step3: "ملفك المهني", assessmentTitle: "تقييمك الشخصي", assessmentIntro: "الأسئلة مبنية على مؤشرات سيرتك وأساسيات المسار ومستوى الخبرة المختار.", noCvContext: "لم تُرفق سيرة ذاتية؛ يركز التقييم على أساسيات المسار المختار.", tailored: "مخصص لـ", retry: "حاول مرة أخرى", prototypeNote: "نموذج قائم على مطابقة كلمات السيرة وأسئلة المسار؛ لم يُستخدم ذكاء اصطناعي مباشر.", uploadPrivacy: "لا يُخزَّن نص سيرتك أو إجاباتك غير المرسلة. إذا سجلت الدخول، تُحفظ النتيجة النهائية في حسابك؛ أما نتائج الضيوف فتبقى ضمن الجلسة.", savedAssessment: "آخر تقييم محفوظ", viewSavedAssessment: "عرض التقييم المحفوظ", savedAssessmentsError: "تعذر تحميل التقييمات المحفوظة. حاول مرة أخرى.", finish: "شاهد نتائجي",
   },
 } as const
 
@@ -31,6 +68,8 @@ const roles = ["Data Engineer", "Data Analyst", "Backend Developer", "AI / ML En
 
 export function CareerAssessmentFlow({ lang }: { lang: Language }) {
   const t = copy[lang]
+  const { data: savedAssessments, error: savedAssessmentsError, mutate: refreshSavedAssessments } = useSWR<SavedAssessmentsResponse>("/api/career-assessment", fetchSavedAssessments)
+  const latestSavedReport = savedAssessments?.results[0] ?? null
   const [stage, setStage] = useState<FlowStage>("setup")
   const [role, setRole] = useState("")
   const [level, setLevel] = useState<ExperienceLevel>("entry")
@@ -41,6 +80,7 @@ export function CareerAssessmentFlow({ lang }: { lang: Language }) {
   const [responses, setResponses] = useState<Record<string, string>>({})
   const [questionIndex, setQuestionIndex] = useState(0)
   const [results, setResults] = useState<CareerAssessmentResults | null>(null)
+  const [assessmentRecordId, setAssessmentRecordId] = useState<string | null>(null)
 
   const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null
@@ -117,8 +157,11 @@ export function CareerAssessmentFlow({ lang }: { lang: Language }) {
       })
       const data = await response.json()
       if (!response.ok) throw new Error(lang === "ar" ? t.genericError : data.error || t.genericError)
-      setResults(data as CareerAssessmentResults)
+      const { assessmentRecordId: savedId, ...savedResult } = data as CareerAssessmentResults & { assessmentRecordId?: unknown }
+      setResults(savedResult as CareerAssessmentResults)
+      setAssessmentRecordId(typeof savedId === "string" ? savedId : null)
       setStage("results")
+      void refreshSavedAssessments()
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : t.genericError)
       setStage("review")
@@ -131,10 +174,11 @@ export function CareerAssessmentFlow({ lang }: { lang: Language }) {
     setResponses({})
     setQuestionIndex(0)
     setResults(null)
+    setAssessmentRecordId(null)
     setError("")
   }
 
-  if (stage === "results" && results) return <CareerResultsDashboard results={results} lang={lang} onRestart={reset} />
+  if (stage === "results" && results) return <CareerResultsDashboard results={results} lang={lang} assessmentRecordId={assessmentRecordId} onRestart={reset} />
 
   if (stage === "setup") {
     return (
@@ -150,6 +194,8 @@ export function CareerAssessmentFlow({ lang }: { lang: Language }) {
           {fileError && <p className="form-error" role="alert">{fileError}</p>}
           {error && <p className="career-inline-error" role="alert">{error}</p>}
           <div className="career-setup-footer"><p className="career-privacy-note"><LockKeyhole aria-hidden="true" />{t.privacy}</p><button className="button button-primary" type="button" disabled={!role} onClick={startAssessment}>{t.runAnalysis}<ChevronRight aria-hidden="true" /></button></div>
+          {savedAssessmentsError && <p className="career-inline-error" role="alert">{t.savedAssessmentsError}</p>}
+          {latestSavedReport && <section className="career-saved-report" aria-labelledby="saved-assessment-heading"><div><h2 id="saved-assessment-heading">{t.savedAssessment}</h2><p><strong>{latestSavedReport.role}</strong><span> · {latestSavedReport.result.assessedLevel}</span></p></div><button type="button" className="button button-outline" aria-label={`${t.viewSavedAssessment}: ${latestSavedReport.role}`} onClick={() => { setResults(latestSavedReport.result); setAssessmentRecordId(latestSavedReport.id); setStage("results"); setError("") }}>{t.viewSavedAssessment}<ArrowRight aria-hidden="true" /></button></section>}
           <div className="career-assessment-meta"><span><CheckCircle2 aria-hidden="true" />{t.levelNote}</span><span><BrainCircuit aria-hidden="true" />{t.questionTypes}</span></div>
         </section>
       </div>

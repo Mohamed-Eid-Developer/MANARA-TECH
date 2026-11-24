@@ -10,7 +10,10 @@ if (!baseUrl || !cookieSecret) {
 
 export const auth = createNeonAuth({
   baseUrl,
-  cookies: { secret: cookieSecret },
+  cookies: {
+    secret: cookieSecret,
+    sameSite: process.env.NODE_ENV === "development" ? "none" : "lax",
+  },
 })
 
 export async function getAuthenticatedUser() {

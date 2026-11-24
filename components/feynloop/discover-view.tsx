@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import useSWR from "swr"
 import { ArrowLeft, ArrowRight, Check, CircleHelp, Compass, LoaderCircle, Rocket, Sparkles, Target } from "lucide-react"
 import type { CareerAssessmentDraft, CareerDiscoveryResult, CareerDiscoveryState, DiscoveryQuestion, DiscoveryLanguage } from "@/lib/career-discovery-types"
@@ -177,7 +177,7 @@ export function DiscoverView({ lang, onChooseCareer }: { lang: Language; onChoos
   const ar = lang === "ar"
   const t: Copy = copy[lang]
   const { data: careerHistory, mutate: mutateCareerHistory } = useSWR<CareerHistory>("/api/career-journeys", fetchCareerHistory)
-  const { data: discoveryState, error: progressError, mutate: mutateDiscoveryState } = useSWR<CareerDiscoveryState>("/api/career-discovery", fetchDiscoveryState, { revalidateOnFocus: false })
+  const { data: discoveryState, error: progressError, mutate: mutateDiscoveryState } = useSWR<CareerDiscoveryState>("/api/career-discovery", fetchDiscoveryState)
   const [started, setStarted] = useState(false)
   const [step, setStep] = useState(0)
   const [questions, setQuestions] = useState<DiscoveryQuestion[]>([])
@@ -193,6 +193,26 @@ export function DiscoverView({ lang, onChooseCareer }: { lang: Language; onChoos
   const [assessmentError, setAssessmentError] = useState("")
   const [confirmSwitch, setConfirmSwitch] = useState(false)
   const saveQueue = useRef<Promise<boolean>>(Promise.resolve(true))
+  const previousAuthentication = useRef<boolean | null>(null)
+  const authenticated = discoveryState?.authenticated
+
+  useEffect(() => {
+    if (authenticated === undefined) return
+    const wasAuthenticated = previousAuthentication.current
+    previousAuthentication.current = authenticated
+    if (wasAuthenticated && !authenticated) {
+      setStarted(false)
+      setStep(0)
+      setQuestions([])
+      setAnswers({})
+      setAssessmentId(null)
+      setResult(null)
+      setSelected(null)
+      setSaveState("idle")
+      setSaveError("")
+      setAssessmentError("")
+    }
+  }, [authenticated])
 
   const currentCareer = careerHistory?.active?.role ?? null
   const rankedRecommendations = result?.recommendations ?? []
