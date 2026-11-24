@@ -134,16 +134,6 @@ export async function POST(request: Request) {
 
       if (action.action === "start" && drafts[0]) return Response.json(draftFromRow(drafts[0]))
 
-      if (action.action === "start-new") {
-        await db.transaction(async (transaction) => {
-          for (const row of drafts) {
-            await transaction.update(careerAssessmentResults).set({
-              result: { ...asStoredAssessment(row.result), status: "abandoned", abandonedAt: new Date().toISOString() },
-            }).where(and(eq(careerAssessmentResults.id, row.id), eq(careerAssessmentResults.userId, user.id)))
-          }
-        })
-      }
-
       const initialProgress = {
         version: CAREER_DISCOVERY_VERSION,
         status: "in_progress",
@@ -151,12 +141,22 @@ export async function POST(request: Request) {
         answers: {},
         updatedAt: new Date().toISOString(),
       }
-      const [created] = await db.insert(careerAssessmentResults).values({
-        userId: user.id,
-        role: CAREER_DISCOVERY_ROLE,
-        level: CAREER_DISCOVERY_LEVEL,
-        result: initialProgress,
-      }).returning({ id: careerAssessmentResults.id })
+      const [created] = await db.transaction(async (transaction) => {
+        if (action.action === "start-new") {
+          for (const row of drafts) {
+            await transaction.update(careerAssessmentResults).set({
+              result: { ...asStoredAssessment(row.result), status: "abandoned", abandonedAt: new Date().toISOString() },
+            }).where(and(eq(careerAssessmentResults.id, row.id), eq(careerAssessmentResults.userId, user.id)))
+          }
+        }
+
+        return transaction.insert(careerAssessmentResults).values({
+          userId: user.id,
+          role: CAREER_DISCOVERY_ROLE,
+          level: CAREER_DISCOVERY_LEVEL,
+          result: initialProgress,
+        }).returning({ id: careerAssessmentResults.id })
+      })
 
       return Response.json({
         assessmentId: created.id,

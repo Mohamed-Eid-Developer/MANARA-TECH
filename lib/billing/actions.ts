@@ -4,7 +4,7 @@ import { headers } from "next/headers"
 import { z } from "zod"
 import { eq } from "drizzle-orm"
 import Stripe from "stripe"
-import { auth } from "@/lib/auth/server"
+import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
 import { subscriptions } from "@/lib/db/schema"
 import { ensurePlanPrice } from "@/lib/billing/stripe-catalog"
@@ -24,9 +24,9 @@ export type BillingActionResult = {
 }
 
 async function requireUser() {
-  const { data } = await auth.getSession()
-  if (!data?.user) throw new Error("SIGN_IN_REQUIRED")
-  return data.user
+  const user = await getAuthenticatedUser()
+  if (!user) throw new Error("SIGN_IN_REQUIRED")
+  return user
 }
 
 async function getSiteOrigin() {
