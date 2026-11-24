@@ -37,8 +37,17 @@ const actionSchema = z.discriminatedUnion("action", [
 function hasSameOrigin(request: Request) {
   const origin = request.headers.get("origin")
   if (!origin) return false
+
   try {
-    return new URL(origin).origin === new URL(request.url).origin
+    const requestOrigin = new URL(request.url).origin
+    const parsedOrigin = new URL(origin)
+    if (parsedOrigin.origin === requestOrigin) return true
+
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
+    const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim()
+    if (!forwardedHost || (forwardedProtocol !== "http" && forwardedProtocol !== "https")) return false
+
+    return new URL(`${forwardedProtocol}://${forwardedHost}`).origin === parsedOrigin.origin
   } catch {
     return false
   }

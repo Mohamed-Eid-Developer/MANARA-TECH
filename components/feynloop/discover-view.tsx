@@ -19,6 +19,7 @@ type StartedAssessment = {
   answers: Record<string, string>
   questions: DiscoveryQuestion[]
   persisted: boolean
+  error?: string
 }
 
 type SaveState = "idle" | "saving" | "saved" | "error" | "session"
@@ -238,7 +239,7 @@ export function DiscoverView({ lang, onChooseCareer }: { lang: Language; onChoos
         body: JSON.stringify({ action: startNew ? "start-new" : "start" }),
       })
       const data = await response.json().catch(() => null) as StartedAssessment | null
-      if (!response.ok || !data || data.questions.length !== 12) throw new Error(ar ? t.retry : "The assessment could not be started. Please try again.")
+      if (!response.ok || !data || data.questions?.length !== 12) throw new Error(ar ? t.retry : data?.error || "The assessment could not be started. Please try again.")
       setAssessmentId(data.assessmentId)
       setQuestions(data.questions)
       setAnswers(data.answers)
