@@ -39,15 +39,51 @@ function hasSameOrigin(request: Request) {
   if (!origin) return false
 
   try {
-    const requestOrigin = new URL(request.url).origin
     const parsedOrigin = new URL(origin)
-    if (parsedOrigin.origin === requestOrigin) return true
+    const requestUrl = new URL(request.url)
+    if ((parsedOrigin.protocol !== "http:" && parsedOrigin.protocol !== "https:") || parsedOrigin.username || parsedOrigin.password || parsedOrigin.origin !== origin) return false
+    if (parsedOrigin.origin === requestUrl.origin) return true
 
-    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
-    const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim()
-    if (!forwardedHost || (forwardedProtocol !== "http" && forwardedProtocol !== "https")) return false
+    const forwardedHosts = [
+      request.headers.get("host"),
+      ...(request.headers.get("x-forwarded-host")?.split(",") ?? []),
+    ].map((value) => value?.trim()).filter((value): value is string => Boolean(value))
+    const forwardedProtocols = (request.headers.get("x-forwarded-proto")?.split(",") ?? [])
+      .map((value) => value.trim().toLowerCase())
+      .filter((value) => value === "http" || value === "https")
 
-    return new URL(`${forwardedProtocol}://${forwardedHost}`).origin === parsedOrigin.origin
+    if (forwardedHosts.some((host) => {
+      try {
+        const forwardedUrl = new URL(`${parsedOrigin.protocol}//${host}`)
+        return !forwardedUrl.username && !forwardedUrl.password && forwardedUrl.pathname === "/" && forwardedUrl.host === parsedOrigin.host
+      } catch {
+        return false
+      }
+    }) && (forwardedProtocols.includes(parsedOrigin.protocol.slice(0, -1) as "http" | "https") || parsedOrigin.protocol === requestUrl.protocol)) {
+      return true
+    }
+
+    const forwarded = request.headers.get("forwarded") ?? ""
+    for (const element of forwarded.split(/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/)) {
+      try {
+        const parameters = Object.fromEntries(element.split(";").map((part) => {
+          const separator = part.indexOf("=")
+          if (separator < 0) return ["", ""]
+          const key = part.slice(0, separator).trim().toLowerCase()
+          const value = part.slice(separator + 1).trim().replace(/^\"|\"$/g, "")
+          return [key, value]
+        }))
+        const protocol = parameters.proto?.toLowerCase()
+        const host = parameters.host
+        if (!host || (protocol !== "http" && protocol !== "https")) continue
+        const forwardedUrl = new URL(`${protocol}://${host}`)
+        if (!forwardedUrl.username && !forwardedUrl.password && forwardedUrl.pathname === "/" && forwardedUrl.origin === parsedOrigin.origin) return true
+      } catch {
+        continue
+      }
+    }
+
+    return false
   } catch {
     return false
   }
