@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowLeft, Eye, EyeOff, KeyRound, LoaderCircle, Mail, ShieldCheck } from "lucide-react"
 import { authClient } from "@/lib/auth/client"
 import { getAuthErrorField, getAuthErrorMessage } from "@/lib/auth/error-messages"
@@ -32,6 +32,7 @@ const labels = {
 export function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   const router = useRouter()
   const [language, setLanguage] = useState<"en" | "ar">("en")
+  const [clientReady, setClientReady] = useState(false)
   const [mode, setMode] = useState<AuthMode>(initialMode)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -45,6 +46,10 @@ export function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; password?: string; otp?: string }>({})
   const isSubmitting = useRef(false)
   const ar = language === "ar"
+
+  useEffect(() => {
+    setClientReady(true)
+  }, [])
   const t = labels[language]
 
   const clearFeedback = (field?: "name" | "email" | "password" | "otp") => {
@@ -148,7 +153,7 @@ export function AuthPage({ initialMode }: { initialMode: AuthMode }) {
         <div className="auth-card-icon">{mode === "forgot" ? <KeyRound size={20} /> : mode === "signup" ? <ShieldCheck size={20} /> : <Mail size={20} />}</div>
         <h1 id="auth-title">{mode === "login" ? t.login : mode === "signup" ? t.signup : t.forgot}</h1>
         <p className="auth-intro">{mode === "login" ? t.loginIntro : mode === "signup" ? t.signupIntro : t.forgotIntro}</p>
-        <form className="auth-form" onSubmit={submit} aria-busy={busy ? "true" : undefined}>
+        <form className="auth-form" data-hydrated={clientReady ? "true" : "false"} onSubmit={submit} aria-busy={busy ? "true" : undefined}>
           {mode === "signup" && <label htmlFor="auth-name">{t.name}<input id="auth-name" type="text" value={name} onChange={(event) => { setName(event.target.value); clearFeedback("name") }} autoComplete="name" maxLength={100} aria-required="true" disabled={busy} aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? "auth-name-error" : undefined} />{fieldErrors.name && <span id="auth-name-error" className="auth-field-error" role="alert">{fieldErrors.name}</span>}</label>}
           <label htmlFor="auth-email">{t.email}<input id="auth-email" type="text" value={email} onChange={(event) => { setEmail(event.target.value); clearFeedback("email") }} autoComplete="email" autoCapitalize="none" spellCheck={false} inputMode="email" maxLength={254} aria-required="true" disabled={busy} aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "auth-email-error" : undefined} />{fieldErrors.email && <span id="auth-email-error" className="auth-field-error" role="alert">{fieldErrors.email}</span>}</label>
           {mode === "forgot" && otpSent && <label htmlFor="auth-otp">{t.confirm}<input id="auth-otp" value={otp} onChange={(event) => { setOtp(event.target.value); clearFeedback("otp") }} inputMode="numeric" autoComplete="one-time-code" aria-required="true" disabled={busy} aria-invalid={Boolean(fieldErrors.otp)} aria-describedby={fieldErrors.otp ? "auth-otp-error" : undefined} />{fieldErrors.otp && <span id="auth-otp-error" className="auth-field-error" role="alert">{fieldErrors.otp}</span>}</label>}
