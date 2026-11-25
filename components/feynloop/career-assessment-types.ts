@@ -28,6 +28,8 @@ export interface AssessmentBundle {
   extractedSkills: ExtractedSkill[]
   roleEssentials: string[]
   questions: CareerAssessmentQuestion[]
+  assessmentRecordId?: string | null
+  persisted?: boolean
 }
 
 export interface SkillAssessment {

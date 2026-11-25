@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
+import { withTransientDatabaseRead } from "@/lib/db/reliability"
 import { careerJourneys, userProfiles } from "@/lib/db/schema"
 import { CAREER_ROLES } from "@/lib/learning/resources"
 import { isSameOriginRequest, logApiFailure } from "@/lib/http/api-guards"
@@ -13,16 +14,16 @@ export const runtime = "nodejs"
 const selectionSchema = z.object({ role: z.enum(CAREER_ROLES) })
 
 export async function GET() {
-  const user = await getAuthenticatedUser()
-  if (!user) {
-    return NextResponse.json({ authenticated: false, active: null, history: [] }, {
-      headers: { "Cache-Control": "private, no-store" },
-    })
-  }
-
   try {
+    const user = await getAuthenticatedUser()
+    if (!user) {
+      return NextResponse.json({ authenticated: false, active: null, history: [] }, {
+        headers: { "Cache-Control": "private, no-store" },
+      })
+    }
+
     const [history, profileRows] = await Promise.all([
-      db.select({
+      withTransientDatabaseRead("career-journeys.history", () => db.select({
         id: careerJourneys.id,
         role: careerJourneys.role,
         selectedAt: careerJourneys.selectedAt,
@@ -31,10 +32,10 @@ export async function GET() {
       }).from(careerJourneys)
         .where(eq(careerJourneys.userId, user.id))
         .orderBy(desc(careerJourneys.selectedAt))
-        .limit(20),
-      db.select({ careerGoal: userProfiles.careerGoal }).from(userProfiles)
+        .limit(20)),
+      withTransientDatabaseRead("career-journeys.profile", () => db.select({ careerGoal: userProfiles.careerGoal }).from(userProfiles)
         .where(eq(userProfiles.userId, user.id))
-        .limit(1),
+        .limit(1)),
     ])
     const active = history.find((journey) => journey.endedAt === null) ?? (profileRows[0]?.careerGoal
       ? { role: profileRows[0].careerGoal }
@@ -51,14 +52,15 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 })
-  const user = await getAuthenticatedUser()
-  if (!user) return NextResponse.json({ error: "Sign in to save your career path." }, { status: 401 })
-
-  const body = await request.json().catch(() => null)
-  const parsed = selectionSchema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: "Choose a valid career path." }, { status: 400 })
 
   try {
+    const user = await getAuthenticatedUser()
+    if (!user) return NextResponse.json({ error: "Sign in to save your career path." }, { status: 401 })
+
+    const body = await request.json().catch(() => null)
+    const parsed = selectionSchema.safeParse(body)
+    if (!parsed.success) return NextResponse.json({ error: "Choose a valid career path." }, { status: 400 })
+
     const journey = await db.transaction(async (transaction) => {
       await transaction.insert(userProfiles).values({ userId: user.id }).onConflictDoNothing()
       const [profile] = await transaction.select({ careerGoal: userProfiles.careerGoal })

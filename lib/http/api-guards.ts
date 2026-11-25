@@ -1,3 +1,5 @@
+const databaseConnectionErrorCodes = new Set(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE"])
+
 const deploymentOriginVariables = [
   "NEXT_PUBLIC_SITE_URL",
   "V0_RUNTIME_URL",
@@ -127,9 +129,17 @@ export function isSameOriginRequest(request: Request) {
 }
 
 export function logApiFailure(scope: string, error: unknown) {
-  const code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined
+  const candidate = error !== null && typeof error === "object" && "code" in error ? error.code : undefined
+  const code = typeof candidate === "string" ? candidate.slice(0, 32) : "unknown"
+  const category = code.startsWith("08") || databaseConnectionErrorCodes.has(code)
+    ? "database_connection"
+    : /^[0-9A-Z]{5}$/.test(code)
+      ? "database_operation"
+      : "application"
+
   console.error(`[${scope}] Request failed`, {
+    category,
     errorName: error instanceof Error ? error.name : "UnknownError",
-    code: typeof code === "string" ? code : "unknown",
+    code,
   })
 }

@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm"
 import Stripe from "stripe"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
+import { withTransientDatabaseRead } from "@/lib/db/reliability"
 import { subscriptions } from "@/lib/db/schema"
 import { ensurePlanPrice } from "@/lib/billing/stripe-catalog"
 import { getStripe, getStripeMode, isStripeBillingReady } from "@/lib/stripe"
@@ -63,11 +64,11 @@ function unavailableMessage() {
 }
 
 async function getCurrentSubscription(userId: string) {
-  const [subscription] = await db
+  const [subscription] = await withTransientDatabaseRead("billing.current-subscription", () => db
     .select()
     .from(subscriptions)
     .where(eq(subscriptions.userId, userId))
-    .limit(1)
+    .limit(1))
   return subscription ?? null
 }
 

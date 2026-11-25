@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { getAuthenticatedUser } from "@/lib/auth/server"
 import { db } from "@/lib/db"
+import { withTransientDatabaseRead } from "@/lib/db/reliability"
 import { subscriptions } from "@/lib/db/schema"
 import { getStripeMode, isStripeBillingReady } from "@/lib/stripe"
 import { hasPremiumAccess } from "@/lib/billing/entitlements"
@@ -30,11 +31,11 @@ export async function GET() {
       }, { headers: { "Cache-Control": "private, no-store" } })
     }
 
-    const [subscription] = await db
+    const [subscription] = await withTransientDatabaseRead("billing.subscription", () => db
       .select()
       .from(subscriptions)
       .where(eq(subscriptions.userId, user.id))
-      .limit(1)
+      .limit(1))
 
     const currentPeriodEnd = subscription?.currentPeriodEnd ?? null
     const isPremium = hasPremiumAccess(subscription)
