@@ -1,11 +1,12 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import useSWR, { mutate } from "swr"
 import {
   ArrowLeft, ArrowRight, Award, BarChart3, BookOpen, BrainCircuit, BriefcaseBusiness,
-  ChevronRight, CircleUserRound, Code2, Flame, Globe2, LayoutDashboard, Library,
+  Activity, ChevronRight, CircleUserRound, Code2, Flame, Globe2, LayoutDashboard, Library,
   Lightbulb, Menu, MessageCircle, Sparkles, Trophy, X,
 } from "lucide-react"
 import { DashboardView } from "./dashboard-view"
@@ -58,8 +59,9 @@ const fetchLearningSummary = async (url: string): Promise<LearningSummary> => {
   return response.json()
 }
 
-export default function AppShell({ initialUser }: { initialUser: { name: string; email: string } | null }) {
+export default function AppShell({ initialUser, isQualityAdmin }: { initialUser: { name: string; email: string } | null; isQualityAdmin: boolean }) {
   const [lang, setLang] = useState<Language>("en")
+  const [clientReady, setClientReady] = useState(false)
   const [active, setActive] = useState<Section>("dashboard")
   const [sectionHistory, setSectionHistory] = useState<Section[]>([])
   const [appEntered, setAppEntered] = useState(Boolean(initialUser))
@@ -91,6 +93,7 @@ export default function AppShell({ initialUser }: { initialUser: { name: string;
     : t.member
 
   useEffect(() => {
+    setClientReady(true)
     document.documentElement.lang = lang
     document.documentElement.dir = ar ? "rtl" : "ltr"
   }, [ar, lang])
@@ -199,7 +202,7 @@ export default function AppShell({ initialUser }: { initialUser: { name: string;
         <PublicHome lang={lang} onLanguageChange={() => setLang(ar ? "en" : "ar")} onStartJourney={startJourney} />
       </div>
       <div hidden={!appEntered}>
-    <div className="app-shell" dir={ar ? "rtl" : "ltr"} lang={lang}>
+    <div className="app-shell" data-hydrated={clientReady ? "true" : "false"} dir={ar ? "rtl" : "ltr"} lang={lang}>
       <aside className={`app-sidebar ${mobileNavOpen ? "sidebar-open" : ""}`}>
         <div className="brand-lockup"><span className="brand-mark" aria-hidden="true"><Image src="/manara-symbol.svg" alt="" width={36} height={36} /></span><span className="brand-name">MANARA TECH</span><button className="mobile-close icon-button" aria-label={t.closeMenu} onClick={() => setMobileNavOpen(false)}><X size={17} /></button></div>
         <div className="sidebar-user"><span className="user-avatar">{avatarLabel}</span><span><strong>{displayName}</strong><small>{displayMember}</small></span><ChevronRight className="user-chevron" size={15} /></div>
@@ -213,6 +216,7 @@ export default function AppShell({ initialUser }: { initialUser: { name: string;
           <p className="nav-group-label">{t.profileGroup}</p>
           {navItems.slice(8).map((item) => <NavButton key={item.id} item={item} active={active === item.id} onClick={() => navigate(item.id)} />)}
           <a className="nav-item premium-nav-item" href="/premium"><Sparkles size={17} aria-hidden="true" /><span>{ar ? "بريميوم" : "Premium"}</span><ChevronRight size={14} /></a>
+          {isQualityAdmin && <><p className="nav-group-label">ADMIN · DEVELOPER</p><Link className="nav-item" href="/admin/quality"><Activity size={17} aria-hidden="true" /><span>Quality &amp; Reliability</span><ChevronRight size={14} aria-hidden="true" /></Link></>}
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-demo"><span className="demo-tag inline-tag"><Sparkles size={11} />{t.demo}</span><p>{t.demoText}</p></div>

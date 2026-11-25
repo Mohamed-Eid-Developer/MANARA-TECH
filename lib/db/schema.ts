@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
-  boolean, check, date, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid,
+  boolean, check, date, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, uuid,
 } from "drizzle-orm/pg-core"
 
 export const userProfiles = pgTable("user_profiles", {
@@ -122,3 +122,41 @@ export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
   eventId: text("event_id").primaryKey(),
   receivedAt: timestamp("received_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 })
+
+export type QualityRunStatus = "passed" | "failed" | "timed_out" | "interrupted"
+export type QualityModuleResult = {
+  module: string
+  total: number
+  passed: number
+  failed: number
+  pending: number
+}
+export type QualityRegressionResult = { total: number; passed: number; failed: number; pending: number }
+export type QualityRegressionFailure = { title: string; error: string | null }
+
+export const qualityTestRuns = pgTable("quality_test_runs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }).notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  status: text("status").$type<QualityRunStatus>().notNull(),
+  totalTests: integer("total_tests").notNull(),
+  passedTests: integer("passed_tests").notNull(),
+  failedTests: integer("failed_tests").notNull(),
+  pendingTests: integer("pending_tests").notNull(),
+  coveragePercent: numeric("coverage_percent", { precision: 5, scale: 2, mode: "number" }),
+  moduleResults: jsonb("module_results").$type<QualityModuleResult[]>().notNull().default(sql`'[]'::jsonb`),
+  regressionResults: jsonb("regression_results").$type<QualityRegressionResult>().notNull().default(sql`'{}'::jsonb`),
+  regressionFailures: jsonb("regression_failures").$type<QualityRegressionFailure[]>().notNull().default(sql`'[]'::jsonb`),
+  commitSha: text("commit_sha"),
+  branchName: text("branch_name"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+}, (table) => [
+  index("quality_test_runs_finished_at_idx").on(table.finishedAt),
+  check("quality_test_runs_duration_ms_check", sql`${table.durationMs} >= 0`),
+  check("quality_test_runs_total_tests_check", sql`${table.totalTests} >= 0`),
+  check("quality_test_runs_passed_tests_check", sql`${table.passedTests} >= 0`),
+  check("quality_test_runs_failed_tests_check", sql`${table.failedTests} >= 0`),
+  check("quality_test_runs_pending_tests_check", sql`${table.pendingTests} >= 0`),
+  check("quality_test_runs_status_check", sql`${table.status} IN ('passed', 'failed', 'timed_out', 'interrupted')`),
+])
