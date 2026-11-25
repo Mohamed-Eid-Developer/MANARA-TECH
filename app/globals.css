@@ -268,9 +268,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .path-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgb(36 55 94 / 8%); }
 .discover-card { background: linear-gradient(115deg, #fff 55%, #f8f9ff); }
 .analyze-card { background: linear-gradient(115deg, #fff 55%, #f5fbfa); }
-.path-icon { display: grid; width: 38px; height: 38px; place-items: center; margin-bottom: 12px; border-radius: 12px; background: #eef2ff; color: #6480c7; }
-.analyze-card .path-icon { background: #ebf7f3; color: #63a68e; }
-.path-arrow { position: absolute; inset-inline-end: 17px; top: 18px; color: #94a2ba; }
+.path-card-image { position: absolute; inset-block: 0; inset-inline-end: 0; width: 42%; pointer-events: none; }
+.path-card-image::after { position: absolute; inset: 0; background: linear-gradient(90deg, #fff 0%, rgb(255 255 255 / 0%) 78%); content: ""; }
+.path-card-image img { object-fit: cover; object-position: center; }
+[dir="rtl"] .path-card-image::after { background: linear-gradient(270deg, #fff 0%, rgb(255 255 255 / 0%) 78%); }
+.path-card > :not(.path-card-image) { position: relative; z-index: 1; max-width: 70%; }
+.path-arrow { position: absolute !important; inset-inline-end: 17px; top: 18px; color: #fff; filter: drop-shadow(0 1px 3px rgb(20 35 58 / 55%)); }
 .path-kicker { color: #909bad; font-size: 9px; font-weight: 700; letter-spacing: .8px; }
 .path-card strong { margin-top: 5px; color: #263651; font-size: 17px; font-weight: 650; }
 .path-description { max-width: 470px; margin-top: 5px; color: #7d899c; font-size: 11px; line-height: 1.55; }

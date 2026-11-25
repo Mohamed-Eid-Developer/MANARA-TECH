@@ -1,5 +1,6 @@
+import Image from "next/image"
 import {
-  ArrowUpRight, Award, BookOpenCheck, BrainCircuit, Check, ChevronRight,
+  ArrowUpRight, Award, BookOpenCheck, Check, ChevronRight,
   CirclePlay, Code2, Flame, Flag, Lightbulb, Sparkles, Target, Trophy,
 } from "lucide-react"
 import type { Language } from "./types"
@@ -38,7 +39,7 @@ export function DashboardView({ lang, name, xp, streak, onNavigate, onChallenge 
 
       <section className="path-grid" aria-label={ar ? "ابدأ رحلتك" : "Choose your next step"}>
         <button className="path-card discover-card" onClick={() => onNavigate("discover")}>
-          <span className="path-icon"><BrainCircuit size={22} /></span>
+          <span className="path-card-image" aria-hidden="true"><Image src="/discover-career-photo.png" alt="" fill sizes="(max-width: 760px) 40vw, 20vw" /></span>
           <span className="path-arrow"><ArrowUpRight size={18} /></span>
           <span className="path-kicker">{ar ? "استكشاف المسار" : "CAREER DISCOVERY"}</span>
           <strong>{ar ? "اكتشف المسار المناسب لك" : "Find your next direction"}</strong>
@@ -46,7 +47,7 @@ export function DashboardView({ lang, name, xp, streak, onNavigate, onChallenge 
           <span className="path-cta">{ar ? "ابدأ التقييم" : "Start your assessment"}<ChevronRight size={16} /></span>
         </button>
         <button className="path-card analyze-card" onClick={() => onNavigate("analyze")}>
-          <span className="path-icon"><Target size={22} /></span>
+          <span className="path-card-image" aria-hidden="true"><Image src="/analyze-career-photo.png" alt="" fill sizes="(max-width: 760px) 40vw, 20vw" /></span>
           <span className="path-arrow"><ArrowUpRight size={18} /></span>
           <span className="path-kicker">{ar ? "تحليل المسار المهني" : "CAREER ANALYSIS"}</span>
           <strong>{ar ? "حلّل سيرتك الذاتية" : "Make your next move count"}</strong>
